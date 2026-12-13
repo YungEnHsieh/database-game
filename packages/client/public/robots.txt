@@ -1,0 +1,12 @@
+# docs/SPEC-seo-basics.md §3
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /gm
+Disallow: /demo
+Disallow: /mail
+Disallow: /room/
+Disallow: /play
+Disallow: /results
+
+Sitemap: https://typewizard.games/sitemap.xml

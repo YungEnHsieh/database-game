@@ -1,0 +1,28 @@
+# typeWizard word list: the two-letter words of the game guide's first two matches (docs/SPEC-first-match-teaches.md §1.3, docs/SPEC-game-guide.md §1.7)
+# hand-written, not built by npm run words:build; played with tier0.txt, logged as word_list 'guide1' (+ first3.txt: 'guide2')
+am
+an
+as
+at
+be
+by
+do
+go
+he
+hi
+if
+in
+is
+it
+me
+my
+no
+of
+oh
+on
+or
+so
+to
+up
+us
+we

@@ -1,0 +1,21 @@
+# typeWizard handle blocklist, strong stems (SPEC-name-moderation §1.1). Hand-written, not built.
+# One stem per line, a–z. The server refuses an account name that contains a stem anywhere
+# (after dropping _ and digits, digits also read as letters: 0→o 1→i 3→e 4→a 5→s 7→t), with each
+# letter allowed to repeat (fuck matches fuuuck). Only add stems that almost never occur inside
+# normal words. Restart the server after editing (deploy).
+fuck
+shit
+cunt
+nigg
+fagg
+bitch
+slut
+whor
+porn
+twat
+wank
+jizz
+penis
+vagin
+nazi
+hitler

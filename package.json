@@ -1,0 +1,65 @@
+{
+  "name": "typewizard",
+  "private": true,
+  "version": "2.63.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "description": "Online 2D typing island-battle game",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "predev": "npm run build -w @typewizard/shared",
+    "dev": "npm run dev -w @typewizard/shared & SANDBOX=1 DUNGEON=1 DEMO_SAVE=1 npm run dev:server & npm run dev:client & wait",
+    "dev:server": "npm run dev -w @typewizard/server",
+    "dev:client": "npm run dev -w @typewizard/client",
+    "predev:private": "npm run build -w @typewizard/shared",
+    "dev:private": "npm run dev -w @typewizard/shared & VITE_DEMO=1 npm run build -w @typewizard/client -- --watch & SANDBOX=1 DUNGEON=1 DEMO_SAVE=1 LISTEN_PATH=.dev.sock npm run dev:server & wait",
+    "build": "tsc -b packages/shared packages/analytics packages/server && npm run build -w @typewizard/client",
+    "start": "npm run start -w @typewizard/server",
+    "typecheck": "tsc -b packages/shared packages/analytics packages/server && tsc -p packages/client --noEmit",
+    "pretest": "npm run build -w @typewizard/analytics",
+    "test": "npm run test -w @typewizard/server && npm run test -w @typewizard/client",
+    "prebalance:grid": "npm run build -w @typewizard/analytics",
+    "balance:grid": "npm run balance:grid -w @typewizard/server",
+    "prebalance:cross": "npm run build -w @typewizard/analytics",
+    "balance:cross": "npm run balance:cross -w @typewizard/server",
+    "prebalance:surface": "npm run build -w @typewizard/analytics",
+    "balance:surface": "npm run balance:surface -w @typewizard/server",
+    "precalibrate": "npm run build -w @typewizard/analytics",
+    "calibrate": "npm run calibrate -w @typewizard/server",
+    "predungeon:sim": "npm run build -w @typewizard/analytics",
+    "dungeon:sim": "npm run dungeon:sim -w @typewizard/server",
+    "prereport": "npm run build -w @typewizard/analytics",
+    "report": "npm run report -w @typewizard/analytics --",
+    "presim:import": "npm run build -w @typewizard/analytics",
+    "sim:import": "npm run sim:import -w @typewizard/analytics --",
+    "predb:rebuild": "npm run build -w @typewizard/shared",
+    "db:rebuild": "npm run db:rebuild -w @typewizard/server --",
+    "predb:snapshot": "npm run build -w @typewizard/shared",
+    "db:snapshot": "npm run db:snapshot -w @typewizard/server --",
+    "predb:seed-demo": "npm run build -w @typewizard/shared",
+    "db:seed-demo": "npm run db:seed-demo -w @typewizard/server --",
+    "report:sql": "node scripts/report-sql.mjs",
+    "report:indexes": "node report/experiments/indexes.mjs",
+    "report:race": "node report/experiments/race.mjs",
+    "dev:user": "npm run dev:user -w @typewizard/server --",
+    "shot": "node scripts/screenshot.mjs",
+    "perf": "node scripts/perf.mjs",
+    "perf:uploads": "node scripts/uploads.mjs",
+    "words:build": "node scripts/words-build.mjs",
+    "i18n:check": "node scripts/i18n-check.mjs",
+    "docs:check": "node --import tsx scripts/docs-check.mjs",
+    "docs:gen": "node --import tsx scripts/docs-check.mjs --write",
+    "assets:check": "node --import tsx scripts/asset-manifest.mjs --check",
+    "presoak": "npm run build -w @typewizard/shared",
+    "soak": "npm run soak -w @typewizard/server --"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  }
+}

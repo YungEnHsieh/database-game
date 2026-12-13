@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- docs/SPEC-invite-page.md §1.9: the invite page's own <head>, in the HTML itself (link-preview crawlers do not run JavaScript). Draft copy. -->
+    <title>TypeWizard｜來自魔法世界的邀請函</title>
+    <meta name="description" content="你的鍵盤，就是你的法杖。認識 TypeWizard，開啟屬於你的魔法冒險。" />
+    <link rel="canonical" href="https://typewizard.games/invite/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="TypeWizard" />
+    <meta property="og:locale" content="zh_TW" />
+    <meta property="og:title" content="TypeWizard｜來自魔法世界的邀請函" />
+    <meta property="og:description" content="你的鍵盤，就是你的法杖。認識 TypeWizard，開啟屬於你的魔法冒險。" />
+    <meta property="og:url" content="https://typewizard.games/invite/" />
+    <!-- the invitation's own preview picture (public/assets/invite/og.jpg, 1200×630: scripts/build-invite-art.py --og) -->
+    <meta property="og:image" content="https://typewizard.games/assets/invite/og.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="TypeWizard：浮空島上，紫袍與紅袍兩位巫師揮動法杖對決" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="TypeWizard｜來自魔法世界的邀請函" />
+    <meta name="twitter:description" content="你的鍵盤，就是你的法杖。認識 TypeWizard，開啟屬於你的魔法冒險。" />
+    <meta name="twitter:image" content="https://typewizard.games/assets/invite/og.jpg" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#e6e6e6" />
+    <script type="module" src="/src/invite/main.tsx"></script>
+  </head>
+  <body>
+    <!-- main.tsx replaces this with the invitation; without JavaScript it is the page -->
+    <div id="invite">
+      <main style="max-width: 600px; margin: 0 auto; padding: 32px 16px; font: 16px/1.7 system-ui, sans-serif">
+        <h1>魔法邀請函 · An Invitation to the World of TypeWizard</h1>
+        <p>Every word is a spell.</p>
+        <p>在浮空島的世界中，每一個單字都是一道魔法，而你的鍵盤，就是你的法杖。TypeWizard 是一款以打字為核心玩法的即時多人魔法對戰遊戲：打出浮空島上的單字，就能傳送、攻擊、開盾甚至扭轉戰局。</p>
+        <p><a href="/zh-tw/?ref=invite"><b>開啟魔法旅程</b></a> · <a href="/?ref=invite"><b>Begin Your Adventure</b></a></p>
+        <p>聯絡我們 · Contact: <a href="mailto:typewizard26@gmail.com">typewizard26@gmail.com</a></p>
+        <p>— The TypeWizard Development Team</p>
+      </main>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>隱私權政策 · TypeWizard</title>
+    <style>
+      :root { --bg: #061120; --fg: #f2f5fb; --muted: #8a94ad; --edge: #2a3d5c; --link: #6fd8ff; }
+      body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.7 system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', sans-serif; }
+      main { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
+      h1 { font-size: 28px; margin: 0 0 4px; }
+      h2 { font-size: 19px; margin: 28px 0 8px; border-bottom: 1px solid var(--edge); padding-bottom: 4px; }
+      .muted { color: var(--muted); font-size: 14px; }
+      a { color: var(--link); }
+      ul { padding-left: 22px; }
+      .lang { margin: 0 0 16px; font-size: 14px; }
+      #en { margin-top: 40px; padding-top: 8px; border-top: 1px solid var(--edge); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="lang"><a href="#en" lang="en">English ↓</a> ／ <a href="#zh" lang="zh-Hant">中文 ↑</a></p>
+      <section id="zh" lang="zh-Hant">
+        <h1>TypeWizard 隱私權政策</h1>
+        <p class="muted">最後更新：2026-11-25</p>
+
+        <h2>我們收集什麼</h2>
+        <ul>
+          <li><b>用 Google 或 Discord 登入時</b>：該供應商給我們的使用者 ID、email、顯示名稱與頭像網址。我們<b>不保存</b>供應商的 access token 或 refresh token，拿到上述資料後就丟掉。</li>
+          <li><b>你在遊戲裡取的名字</b>（handle）。</li>
+          <li><b>對局資料</b>：每場對局的事件（按鍵的時間與長度變化、送出、射擊、傳送等，不存你打的文字內容）與由此算出的統計（WPM、命中率、勝負等），以及你這場是不是用手機版面玩的。</li>
+          <li><b>你在遊戲內信箱寫給我們的信件內容</b>（登入後才能寫）。結案超過 90 天的信串會刪除，刪除帳號時也一起刪除。</li>
+          <li><b>存在你瀏覽器 localStorage 的偏好</b>：音量、語言、最近用的武器等。這些不會離開你的裝置；例外是登入後，語言與「預告下一個島名」會同步到你的帳號。</li>
+          <li><b>技術資料</b>：瀏覽器的 User-Agent；瀏覽器的隨機識別碼<b>只存雜湊值</b>，不存原始值。<b>IP 位址</b>：建立帳號、登入、登出、改名、綁定或解除登入方式時，我們會記下當時的 IP，用來防止濫用（多重帳號、躲避停權）與了解玩家大致來自哪個地區；90 天後刪除，只留雜湊。</li>
+          <li><b>伺服器存取紀錄</b>：每個連到網站的請求會留一行紀錄（時間、IP、網址路徑、狀態碼、瀏覽器的 User-Agent 與語言），用來排除故障與防止攻擊；不含網址的查詢參數與 cookie，保留 14 天。</li>
+          <li><b>程式錯誤回報</b>：遊戲出錯時，瀏覽器會把錯誤訊息、遊戲版本、頁面路徑與瀏覽器種類送給我們，用來修正問題；不含你的帳號或名字，只留在伺服器的記錄檔。</li>
+          <li><b>來訪紀錄</b>：你打開遊戲與按下開始時，我們會記下時間、你是從哪個網站或哪個宣傳連結來的（只記網站的主機名，不記完整網址）、頁面路徑、遊戲版本、是不是觸控裝置、瀏覽器的語言，以及瀏覽器隨機識別碼的雜湊；用來了解玩家從哪裡知道這個遊戲、新玩家卡在哪一步。不含你的帳號或名字，不存 IP，保留 90 天，不交給任何第三方。</li>
+          <li>登入狀態用一個 HttpOnly cookie（<code>tw_session</code>）保存；資料庫只存它的雜湊。登入過程中另有一個 5 分鐘的 cookie（<code>tw_oauth</code>）。沒有廣告或追蹤 cookie。</li>
+        </ul>
+
+        <h2>用途</h2>
+        <ul>
+          <li>登入與辨識你的帳號、讓名字全站唯一。</li>
+          <li>保存與顯示你的戰績。</li>
+          <li>遊戲平衡分析（只看彙總的統計）。</li>
+          <li>防止濫用（限速、停權紀錄、IP）。</li>
+          <li>了解玩家從哪裡知道這個遊戲、新玩家卡在哪一步（只看彙總的來訪紀錄）。</li>
+        </ul>
+
+        <h2>保存多久</h2>
+        <p>帳號存在期間都會保存。刪除帳號後：名字釋出、email／頭像／登入方式全部刪除、所有登入狀態失效；對局紀錄保留，但與你的帳號<b>脫鉤（匿名化）</b>，無法再對應回你。登入紀錄（稽核用）保留雜湊後的 IP 與時間。IP 在資料庫保留 90 天後刪除；伺服器存取紀錄保留 14 天。刪除帳號時，該帳號登入紀錄裡的 IP 立即從資料庫刪除。</p>
+
+        <h2>第三方</h2>
+        <p>登入由 Google、Discord 提供，各自依其隱私權政策處理你在該平台的資料。我們不賣你的資料。<b>去識別化的對局資料</b>（不含 email、登入狀態、登入紀錄、信件、自訂單字表、來訪紀錄）可能提供給協助分析遊戲平衡的合作者。</p>
+
+        <h2>在其他網站上玩</h2>
+        <p>TypeWizard 也會嵌在合作的遊戲網站（目前是 CrazyGames）裡。在那裡玩的時候，我們收集的資料和在本站一樣，以訪客身分記錄；登入狀態的 cookie（<code>tw_session</code>）只在那個網站裡有效，和你在本站的登入分開。那個網站自己收集什麼，適用它自己的隱私權政策。</p>
+
+        <h2>如何刪除你的資料</h2>
+        <ul>
+          <li>登入後到 <b>設定 → 帳號 → 危險區 → 刪除帳號</b>，按「刪除」、輸入 <code>DELETE</code>，再按「確認刪除」，立即生效。</li>
+          <li>或寄信到 <a href="mailto:typewizard26@gmail.com">typewizard26@gmail.com</a>，附上你登入用的供應商（Google／Discord）與遊戲裡的名字。</li>
+        </ul>
+        <p>詳見 <a href="/data-deletion.html">資料刪除說明</a>。</p>
+
+        <h2>兒童</h2>
+        <p>任何年齡都可以用訪客身分玩：訪客模式不收姓名、email，也沒有可以自由輸入文字的地方。用 Google 或 Discord 登入須年滿 13 歲，並符合該供應商自己的年齡規定。我們不會明知而收集 13 歲以下兒童的個人資料；家長如果發現孩子提供了個人資料，請寫信到 <a href="mailto:typewizard26@gmail.com">typewizard26@gmail.com</a>，我們會刪除。</p>
+
+        <p>使用本服務也適用 <a href="/terms.html">服務條款</a>。</p>
+
+        <h2>聯絡方式</h2>
+        <p><a href="mailto:typewizard26@gmail.com">typewizard26@gmail.com</a></p>
+        <p class="muted"><a href="/">← 回到遊戲</a></p>
+      </section>
+
+      <section id="en" lang="en">
+        <h1>TypeWizard Privacy Policy</h1>
+        <p class="muted">Last updated: 2026-11-25</p>
+
+        <h2>What we collect</h2>
+        <ul>
+          <li><b>When you sign in with Google or Discord</b>: the user ID, email, display name and avatar URL that the provider gives us. We <b>do not keep</b> the provider’s access token or refresh token; they are discarded once we have the data above.</li>
+          <li><b>The name you pick in the game</b> (your handle).</li>
+          <li><b>Match data</b>: the events of each match (when keys were pressed and how the input length changed, submits, shots, teleports and so on — not the text you type) and the statistics computed from them (WPM, hit rate, wins and losses and so on), and whether you played that match with the phone layout.</li>
+          <li><b>The mail you write to us</b> in the in-game mailbox (only after you sign in). Threads closed for more than 90 days are deleted, and so is all of your mail when you delete your account.</li>
+          <li><b>Preferences kept in your browser’s localStorage</b>: volume, language, the weapon you last used and so on. They never leave your device, except that once you sign in, your language and the “Next-name preview” setting are synced to your account.</li>
+          <li><b>Technical data</b>: your browser’s User-Agent; a random browser ID, stored <b>only as a hash</b>, never as the original value. <b>IP address</b>: when you create an account, sign in, sign out, change your name, or link or unlink a sign-in method, we record the IP address you used, to prevent abuse (multiple accounts, ban evasion) and to learn roughly which region players come from; it is deleted after 90 days and only a hash is kept.</li>
+          <li><b>Server access logs</b>: every request to the website leaves one log line (the time, the IP address, the page path, the status code, and your browser’s User-Agent and language), used to troubleshoot problems and prevent attacks. They do not include the query part of the address or cookies, and are kept for 14 days.</li>
+          <li><b>Error reports</b>: when the game hits an error, your browser sends us the error message, the game version, the page path and the kind of browser, so we can fix the problem. They do not include your account or name and are kept only in the server’s log files.</li>
+          <li><b>Visit records</b>: when you open the game and when you press Start, we record the time, which website or promotional link you came from (only the site’s host name, never the full address), the page path, the game version, whether you are on a touch device, your browser’s language, and a hash of the random browser ID. We use this to learn where players hear about the game and where new players get stuck. It does not include your account or name, does not store your IP address, is kept for 90 days and is never given to any third party.</li>
+          <li>Your sign-in is kept in an HttpOnly cookie (<code>tw_session</code>); the database stores only its hash. While you sign in there is also a 5-minute cookie (<code>tw_oauth</code>). There are no advertising or tracking cookies.</li>
+        </ul>
+
+        <h2>What we use it for</h2>
+        <ul>
+          <li>Signing you in, recognizing your account and keeping names unique across the game.</li>
+          <li>Keeping and showing your stats.</li>
+          <li>Game-balance analysis (aggregate statistics only).</li>
+          <li>Preventing abuse (rate limits, ban records, IP addresses).</li>
+          <li>Learning where players hear about the game and where new players get stuck (aggregate visit records only).</li>
+        </ul>
+
+        <h2>How long we keep it</h2>
+        <p>For as long as your account exists. When you delete your account, your name is released, your email, avatar and sign-in methods are all deleted, and every session ends; match records are kept but <b>unlinked from your account (anonymized)</b>, so they can no longer be traced back to you. Sign-in logs (for auditing) keep the hashed IP address and the time. IP addresses are kept in the database for 90 days and then deleted; server access logs are kept for 14 days. When you delete your account, the IP addresses in that account’s sign-in logs are deleted from the database at once.</p>
+
+        <h2>Third parties</h2>
+        <p>Sign-in is provided by Google and Discord, each of which handles your data on its platform under its own privacy policy. We do not sell your data. <b>De-identified match data</b> (without email addresses, sessions, sign-in logs, mail, custom word lists or visit records) may be shared with people who help us analyze game balance.</p>
+
+        <h2>Playing on other websites</h2>
+        <p>TypeWizard is also embedded on partner game websites (currently CrazyGames). When you play there, we collect the same data as on this site, recorded as a guest; the sign-in cookie (<code>tw_session</code>) works only on that website and is kept separate from your sign-in on this site. What that website collects itself is covered by its own privacy policy.</p>
+
+        <h2>How to delete your data</h2>
+        <ul>
+          <li>Sign in and go to <b>Settings → Account → Danger zone → Delete account</b>, press “Delete”, type <code>DELETE</code>, then press “Confirm delete”. It takes effect immediately.</li>
+          <li>Or email <a href="mailto:typewizard26@gmail.com">typewizard26@gmail.com</a> with the provider you sign in with (Google or Discord) and your in-game name.</li>
+        </ul>
+        <p>See <a href="/data-deletion.html#en">Data deletion</a> for details.</p>
+
+        <h2>Children</h2>
+        <p>Players of any age can play as a guest: guest mode collects no name or email, and there is nowhere to type free text. To sign in with Google or Discord you must be at least 13 and meet that provider’s own age requirements. We do not knowingly collect personal information from children under 13. If you are a parent and find that your child has given us personal information, email <a href="mailto:typewizard26@gmail.com">typewizard26@gmail.com</a> and we will delete it.</p>
+
+        <p>Your use of the service is also covered by our <a href="/terms.html#en">Terms of Service</a>.</p>
+
+        <h2>Contact</h2>
+        <p><a href="mailto:typewizard26@gmail.com">typewizard26@gmail.com</a></p>
+        <p class="muted"><a href="/">← Back to the game</a></p>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,28 @@
+# typeWizard word list: the three-letter words of the game guide's second match (docs/SPEC-game-guide.md §1.7)
+# hand-written, not built by npm run words:build; played with tier0.txt + first2.txt, logged as word_list 'guide2'
+and
+you
+for
+not
+but
+all
+can
+one
+our
+out
+day
+get
+has
+him
+how
+man
+new
+now
+old
+see
+two
+way
+who
+big
+top
+run

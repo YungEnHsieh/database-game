@@ -1,0 +1,31 @@
+# typeWizard word list: tier 0 (1 letter: a–z)
+# source: the 26 letters a–z (no source, no rank) (see SOURCES.md)
+# built: 2026-12-08 by npm run words:build
+# words: 26, mean length 1.00
+# len 1: 26 (100%)
+a
+b
+c
+d
+e
+f
+g
+h
+i
+j
+k
+l
+m
+n
+o
+p
+q
+r
+s
+t
+u
+v
+w
+x
+y
+z

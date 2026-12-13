@@ -1,0 +1,38 @@
+{
+  "name": "@typewizard/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=../../.env src/index.ts",
+    "build": "tsc -b",
+    "start": "node --env-file-if-exists=../../.env dist/index.js",
+    "test": "t() { tsx --test \"$@\" 'test/**/*.test.ts'; }; t",
+    "balance:grid": "GRID=1 tsx test/balance.ts",
+    "balance:cross": "CROSS=1 tsx test/balance.ts",
+    "balance:surface": "SURFACE=1 tsx test/balance.ts",
+    "calibrate": "tsx test/calibrate.ts",
+    "dungeon:sim": "tsc -b && tsx test/dungeon-sim.ts",
+    "soak": "tsx test/soak.ts",
+    "db:rebuild": "tsx scripts/rebuild.ts",
+    "db:snapshot": "tsx scripts/snapshot.ts",
+    "db:seed-demo": "tsx scripts/seed-demo.ts",
+    "dev:user": "tsx scripts/dev-user.ts",
+    "botcompare": "tsx test/botcompare.ts",
+    "botdecisions": "tsx test/botdecisions.ts",
+    "lowcase": "tsx test/lowcase.ts",
+    "likeness": "tsx test/likeness.ts"
+  },
+  "dependencies": {
+    "@typewizard/shared": "*",
+    "arctic": "^3.7.0",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/ws": "^8.5.12",
+    "@typewizard/analytics": "*",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  }
+}

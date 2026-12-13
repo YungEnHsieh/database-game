@@ -1,0 +1,14 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.env
+.DS_Store
+screenshots/
+*.log
+data/*
+!data/words/
+data/words/src/*
+# 7000 words: the owner's tsv is the one source that cannot be downloaded, so it is in (SPEC-v2.23 §1.3)
+!data/words/src/v7000.tsv
+.claude/worktrees/
+*.sock

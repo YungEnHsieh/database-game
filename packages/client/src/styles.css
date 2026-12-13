@@ -1,0 +1,1373 @@
+/*
+ * Tailwind v4, without its reset (preflight): the page keeps its own base styles (legacy.css, in the `base` layer),
+ * so utilities written in the markup win over them. The design tokens below point at the CSS variables that
+ * theme.ts writes on <html> (one source of truth for the colours).
+ */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+@theme inline {
+  --color-sea: var(--sea);
+  --color-sea-deep: var(--sea-deep);
+  --color-ripple: var(--ripple);
+  --color-panel: var(--panel);
+  --color-panel-solid: var(--panel-solid);
+  --color-edge: var(--edge);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-self: var(--self);
+  --color-enemy: var(--enemy);
+  --color-wand: var(--wand);
+  --color-fire: var(--fire);
+  --color-frost: var(--frost);
+  --color-shield: var(--shield);
+  --color-rage: var(--rage);
+  --color-gold: var(--gold);
+  /* the named sizes bring their own line height; the old stylesheet left it at `normal` */
+  --text-xs--line-height: normal;
+  --text-sm--line-height: normal;
+  --text-base--line-height: normal;
+  --text-lg--line-height: normal;
+  --text-xl--line-height: normal;
+  --text-2xl--line-height: normal;
+  --text-3xl--line-height: normal;
+  /* v2.22.2: Nunito for everything (titles keep their own token) (same stacks as theme.ts FONT_GAME / FONT_TITLE);
+     neither has CJK glyphs, so Chinese falls back to the system's Traditional Chinese sans */
+  --font-game: 'Nunito', 'Noto Sans TC', 'Microsoft JhengHei', 'PingFang TC', system-ui, sans-serif;
+  --font-title: 'Nunito', 'Noto Sans TC', 'Microsoft JhengHei', 'PingFang TC', system-ui, sans-serif;
+  /* the English headings only (START, Events, Shop, Mail, Settings, Stats), with the `en:` variant: Alegreya 500 */
+  --font-heading: 'Alegreya', 'Nunito', 'Noto Sans TC', 'Microsoft JhengHei', 'PingFang TC', system-ui, sans-serif;
+
+  /* v2.23.13: the ones a page theme may change (.theme-paper) read a variable, with the dark theme's value as fallback */
+  --color-field: var(--field, rgb(5 13 26 / 0.85)); /* inputs and wells on the dark panels */
+  --color-edge-hi: var(--edge-hi, #3a5680); /* a hovered edge */
+  --color-faint: var(--faint, #5d6a84);
+  --color-gold-edge: #fff1b0; /* the light rim of a gold button */
+  --color-gold-deep: #a8791a; /* its bottom edge */
+  --color-gold-ink: #2a1c00; /* the dark text on gold */
+  --color-ink: #02070f;
+  --color-rule: var(--rule, #1c2a44); /* thin rules and empty bars */
+  --color-sunk: var(--sunk, #0a1424);
+  --color-amber: #ffd166; /* notes, levels, hints */ /* the darkest edge colour (hard shadows, panel bottoms) */
+  /* v2.33.3 the fantasy frames shared by the lobby and the results: deep violet panels with a gold rim */
+  --color-arcane: #2a1a3e;
+  --color-arcane-deep: #170d24;
+  --color-rim: #e9b949;
+
+  /* the pixel UI's hard (blur-less) shadows */
+  --shadow-hard: 4px 4px 0 rgb(2 7 15 / 0.7);
+  --shadow-panel: 6px 6px 0 rgb(2 7 15 / 0.6);
+  --shadow-card: 4px 4px 0 var(--hard-shadow, rgb(2 7 15 / 0.6));
+  --shadow-chip: 3px 3px 0 var(--hard-shadow, rgb(2 7 15 / 0.6));
+  --shadow-start: 0 5px 0 #a8791a, 5px 10px 0 rgb(2 7 15 / 0.55);
+  --shadow-start-down: 3px 5px 0 rgb(2 7 15 / 0.55);
+  --shadow-gold: 0 3px 0 #a8791a;
+  --shadow-plain: 0 3px 0 var(--plain-shadow, #02070f);
+}
+
+/* v2.22.2 fonts (public/assets/fonts, SIL OFL 1.1, variable): `block` keeps text invisible until the face is in
+   (index.html preloads the file), so nothing paints in a fallback first; assets/load.ts `loadFonts` waits for it
+   before the Pixi scene draws any text */
+@font-face {
+  font-family: 'Nunito';
+  src: url('/assets/fonts/Nunito.woff2') format('woff2'); /* docs/SPEC-asset-tiers.md §1.7: WOFF2 (was a 277 KB TTF); docs/SPEC-font-subset.md: Latin and symbols only (61 KB) */
+  font-weight: 200 1000;
+  font-display: block;
+}
+/* Alegreya Medium, Latin subset only (24 KB): the English headings (`en:font-heading`). Not preloaded — a Chinese UI never
+   asks for it — so `swap`: an English heading may show in Nunito for a moment on the first load */
+@font-face {
+  font-family: 'Alegreya';
+  src: url('/assets/fonts/Alegreya-Medium-latin.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+
+/* the breakpoints the old stylesheet used */
+@custom-variant desk (@media (min-width: 720px));
+/* only while the UI is in English (i18n applyLocale sets <html lang>): `en:font-heading` */
+@custom-variant en (&:where(:root[lang='en'] *));
+/* docs/SPEC-mobile-playable.md §1.2, §1.7: phone mode (phone/mode.ts sets <html data-phone>; not a width), and its opposite
+   (the desktop: what only it shows, `nophone:hidden`) */
+@custom-variant phone (&:where(:root[data-phone] *));
+@custom-variant nophone (&:where(:root:not([data-phone]) *));
+
+/* the page's base: the colours the first paint needs before theme.ts writes the rest, the font, and the full-window stage */
+@layer base {
+  :root {
+    --sea-deep: #061120;
+    --fg: #f2f5fb;
+    --muted: #8a94ad;
+    --wand: #b27cff;
+    --frost: #6fd8ff;
+  }
+  * {
+    box-sizing: border-box;
+  }
+  html,
+  body {
+    @apply m-0 h-full overflow-hidden bg-sea-deep font-game font-normal text-fg antialiased;
+  }
+  /* v2.34.1 desktop only: the layout holds from 720 px; a narrower window scrolls sideways (body is the pages' box) */
+  html {
+    @apply overflow-x-auto;
+  }
+  body {
+    @apply relative min-w-[720px];
+  }
+  /* docs/SPEC-mobile-playable.md §1.2: a phone has no 720 px minimum, and no pull-to-refresh or overscroll bounce; the page
+     is the visible height (dvh follows the address bar sliding in and out; html's 100% may be the larger viewport) */
+  :root[data-phone],
+  :root[data-phone] body {
+    @apply min-w-0 overflow-x-hidden overscroll-none;
+  }
+  :root[data-phone] body {
+    @apply h-dvh;
+  }
+  [hidden] {
+    display: none !important;
+  }
+  /* every button sinks 2px while pressed */
+  button:not(:disabled):active {
+    transform: translateY(2px);
+  }
+  /* Pressing the top edge: the button moves out from under the pointer and the click is lost.
+     While pressed, a strip above the button (it is the containing block, being transformed)
+     keeps the pointer on it; it is hit-testable only during the press, so it blocks nothing. */
+  button:not(:disabled):active::before {
+    content: '';
+    position: absolute;
+    inset: -8px 0 auto 0;
+    height: 8px;
+  }
+}
+
+/* v2.32.11 the lobby backdrop (ui/LobbyBackdrop.tsx): the far sky's slow bob, and a cloud's crossing */
+/* ui/frameClock.ts: while the window is in the background the lobby backdrop's clouds and sky stop moving, and so do the
+   chapter map's mist, sea of clouds and floating island (pages/ChapterPage.tsx). !important: the drifting clouds and the sea
+   set their `animation` inline, and that shorthand's own play-state would win over this rule. */
+:root[data-background] #shellBg *,
+:root[data-background] #chapterMap * {
+  animation-play-state: paused !important;
+}
+@keyframes lobby-sky-float {
+  from {
+    translate: -0.6% -1%;
+  }
+  to {
+    translate: 0.6% 1%;
+  }
+}
+/* the chapter map's mist (pages/ChapterPage.tsx Mist): each layer drifts by exactly one tile per loop */
+@keyframes chapter-mist-a {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: -512px -512px;
+  }
+}
+@keyframes chapter-mist-b {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: -340px 340px;
+  }
+}
+/* the chapter map's sea of clouds (pages/ChapterPage.tsx CloudSea): one tile (--sea-shift) per loop */
+@keyframes chapter-sea {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: var(--sea-shift) 0;
+  }
+}
+/* the dungeon's chapter map (pages/ChapterPage.tsx): the island floating up and down among the clouds */
+@keyframes chapter-island-float {
+  from {
+    translate: 0 -6px;
+  }
+  to {
+    translate: 0 6px;
+  }
+}
+/* docs/SPEC-pve-open-entry-art.md §3: the grimoire (components/Grimoire.tsx) — the book opening; a band of light crossing
+   a bar's fill (most of each loop it waits off the fill); a sparkle at a bar's end (--dx, --dy: where it drifts); the
+   result card's gained part growing from the value before the run (--grim-from) and its sparkles riding the end; the
+   wax seal stamping down; a seal just earned flashing once */
+@keyframes grim-open {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+@keyframes grim-sheen {
+  0% {
+    translate: -110% 0;
+  }
+  55%,
+  100% {
+    translate: 360% 0;
+  }
+}
+@keyframes grim-twinkle {
+  0% {
+    opacity: 0;
+    scale: 0.2;
+    rotate: 0deg;
+  }
+  35% {
+    opacity: 1;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 0.35;
+    rotate: 90deg;
+    translate: var(--dx, 0) var(--dy, -10px);
+  }
+}
+@keyframes grim-grow {
+  from {
+    width: var(--grim-from);
+  }
+}
+@keyframes grim-slide {
+  from {
+    left: var(--grim-from);
+  }
+}
+@keyframes grim-stamp {
+  0% {
+    opacity: 0;
+    scale: 2.6;
+  }
+  55% {
+    opacity: 1;
+    scale: 0.85;
+  }
+  100% {
+    scale: 1;
+  }
+}
+@keyframes grim-shine {
+  0%,
+  100% {
+    scale: 1;
+    filter: none;
+  }
+  35% {
+    scale: 1.7;
+    filter: brightness(1.5) drop-shadow(0 0 6px #ffe08a);
+  }
+}
+@keyframes lobby-cloud {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 100vw 0;
+  }
+}
+/* docs/SPEC-tutorial-split.md §1.5: the tutorial's cues — the frame round the plate to type breathes out and in, the
+   label over a wizard bobs towards what it points at (TutorialPage CueLayer; reduced motion: still) */
+@keyframes cue-pulse {
+  0%,
+  100% {
+    scale: 1;
+    opacity: 1;
+  }
+  50% {
+    scale: 1.08;
+    opacity: 0.55;
+  }
+}
+@keyframes cue-banner {
+  0% {
+    opacity: 0;
+    scale: 0.85;
+  }
+  15%,
+  80% {
+    opacity: 1;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.04;
+  }
+}
+/* docs/SPEC-tutorial-headline.md §19: the title fades in to whatever opacity it is drawn at */
+@keyframes cue-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes cue-title {
+  0% {
+    opacity: 0;
+    scale: 0.85;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@keyframes cue-nudge {
+  from {
+    translate: -6px 0;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+@keyframes cue-bob {
+  from {
+    translate: 0 -6px;
+  }
+  to {
+    translate: 0 2px;
+  }
+}
+
+@keyframes bounce {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+  30% {
+    transform: translateY(-7px);
+    opacity: 1;
+  }
+}
+/* v2.33.3 the results title's magic circle, one slow turn */
+@keyframes results-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+/* docs/SPEC-trophies.md: the results' promotion line */
+@keyframes arena-up {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+/* docs/SPEC-ranked-arena.md §2: the ranked room — motes drifting up, a lock-in flash */
+@keyframes arena-motes {
+  from {
+    background-position:
+      0 0,
+      0 0;
+  }
+  to {
+    background-position:
+      0 -480px,
+      0 -320px;
+  }
+}
+@keyframes arena-lock {
+  0% {
+    box-shadow: 0 0 0 0 rgb(255 215 106 / 0.9);
+  }
+  100% {
+    box-shadow: 0 0 0 18px rgb(255 215 106 / 0);
+  }
+}
+/* §3: the ranked VS — each side slides in, the VS lands with a shake */
+@keyframes arena-vs-left {
+  from {
+    opacity: 0;
+    transform: translateX(-40%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes arena-vs-right {
+  from {
+    opacity: 0;
+    transform: translateX(40%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes arena-vs-land {
+  0% {
+    opacity: 0;
+    transform: scale(2.6) rotate(-8deg);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(0.92) rotate(2deg);
+  }
+  70% {
+    transform: scale(1.06) rotate(-1deg) translateX(-3px);
+  }
+  85% {
+    transform: scale(1) translateX(3px);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+/* §4: the results' rank card — the badge pops on a promotion with a ring, shakes on a demotion */
+@keyframes rank-pop {
+  0% {
+    transform: scale(0.6);
+    filter: brightness(2);
+  }
+  60% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+}
+@keyframes rank-ring {
+  from {
+    opacity: 0.9;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+@keyframes rank-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20%,
+  60% {
+    transform: translateX(-5px);
+  }
+  40%,
+  80% {
+    transform: translateX(5px);
+  }
+}
+@keyframes levelUp {
+  from {
+    opacity: 1;
+    transform: translateX(-50%) scale(0.8);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(-50%) scale(1.6);
+  }
+}
+/* docs/SPEC-newcomer-path.md §1.3: the reward page — the layer fades in; its picture pops in once with a glow (motion-safe only) */
+@keyframes reward-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes reward-pop {
+  0% {
+    opacity: 0;
+    scale: 0.4;
+  }
+  60% {
+    opacity: 1;
+    scale: 1.12;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@keyframes reward-glow {
+  0% {
+    opacity: 0;
+    scale: 0.5;
+  }
+  45% {
+    opacity: 1;
+    scale: 1.15;
+  }
+  100% {
+    opacity: 0.65;
+    scale: 1;
+  }
+}
+/* §1.7: a band of light across the record WPM, once */
+@keyframes wpm-sweep {
+  from {
+    translate: -120% 0;
+  }
+  to {
+    translate: 220% 0;
+  }
+}
+@keyframes sh-bump {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes fontsIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* the lobby's mode picker (LobbyPage pickMode): the picked card's pulse, its gems' flash, the tick popping in; then the
+   panel shrinking into the 模式 button and its backdrop fading, while the button's icon flips in inside a gold burst and
+   its name slides up */
+@keyframes mode-card-pick {
+  0%,
+  100% {
+    scale: 1.03;
+  }
+  45% {
+    scale: 1.07;
+  }
+}
+@keyframes mode-gem-flash {
+  0% {
+    opacity: 0;
+    scale: 0.4;
+  }
+  35% {
+    opacity: 1;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.3;
+  }
+}
+@keyframes mode-tick-pop {
+  from {
+    scale: 0;
+  }
+  to {
+    scale: 1;
+  }
+}
+@keyframes mode-picker-out {
+  to {
+    opacity: 0;
+    scale: 0.55;
+  }
+}
+@keyframes mode-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes mode-icon-in {
+  from {
+    opacity: 0;
+    rotate: y 90deg;
+    scale: 0.6;
+  }
+  to {
+    opacity: 1;
+    rotate: y 0deg;
+    scale: 1;
+  }
+}
+@keyframes mode-name-in {
+  from {
+    opacity: 0;
+    translate: 0 70%;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes mode-burst {
+  0% {
+    opacity: 0;
+    scale: 0.5;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 1.7;
+  }
+}
+@keyframes splashBlink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.2;
+  }
+}
+
+/* the keyboard ring: white on the night sea, the page's ink on paper (.theme-paper sets --ring) */
+@utility focus-ring {
+  &:focus-visible {
+    outline: 2px solid var(--ring, #fff);
+    outline-offset: 3px;
+  }
+}
+/* docs/SPEC-button-states.md: how a button answers the pointer, by its look. Every button already sinks 2px while
+   pressed (`button:not(:disabled):active` in base); these add the rest, and disabled is the same for all three.
+   tap-fill: the painted buttons (the gold and stone art, .stone) brighten; disabled they go grey and dim, not see-through
+   (docs/SPEC-button-art.md: the pale stone faded into the paper page) */
+@utility tap-fill {
+  @apply focus-ring cursor-pointer enabled:hover:brightness-[1.08] enabled:active:shadow-none disabled:cursor-not-allowed disabled:brightness-[0.8] disabled:grayscale;
+}
+/* tap-frame: framed buttons (the small icon buttons, the dashed seat) light their frame */
+@utility tap-frame {
+  @apply focus-ring cursor-pointer enabled:hover:border-edge-hi enabled:active:shadow-none disabled:cursor-not-allowed disabled:opacity-50 disabled:grayscale-[0.6];
+}
+/* tap-bare: frameless symbols (close ✕, back ←, page arrows) get a faint wash of their own colour */
+@utility tap-bare {
+  @apply focus-ring cursor-pointer enabled:hover:bg-current/10 disabled:cursor-not-allowed disabled:opacity-50 disabled:grayscale-[0.6];
+}
+@utility pixelated {
+  image-rendering: pixelated;
+}
+/* docs/SPEC-pve-open-entry-art.md §3: the grimoire's art (components/Grimoire.tsx).
+   grim-book: the open book as the spread's ground on the desktop, in the picture's own proportions (it replaces
+   .panel's parchment; the padding is !important because `.theme-paper .panel` is unlayered) — the two pages are placed
+   on its paper by grim-box (--gx … --gh from dungeon/grimoire.ts artBox).
+   grim-track + grim-fill: a proficiency bar. The fill's picture is drawn as wide as the whole track (100cqw) whatever
+   the fill's own width, so a part-filled bar shows the picture's left part, clipped, never squashed.
+   grim-sheen: the band of light crossing a fill (the fill is `relative` or `absolute`). grim-frame: the gold frame over a bar. grim-icon: the closed book.
+   grim-seal: the wax-seal star, drawn over whatever the element holds (the ★ it replaces stays as text for a screen
+   reader, and shows if the picture cannot be loaded). grim-spark: one sparkle. */
+@utility grim-book {
+  aspect-ratio: 1400 / 787;
+  max-height: none;
+  overflow: visible;
+  padding: 0 !important;
+  border-image: none;
+  background: url('/assets/sprites/grimoire_book.webp') center / 100% 100% no-repeat;
+  filter: drop-shadow(0 16px 24px rgb(2 7 15 / 0.6));
+}
+@utility grim-box {
+  position: absolute;
+  left: var(--gx);
+  top: var(--gy);
+  width: var(--gw);
+  height: var(--gh);
+  scrollbar-width: thin;
+  scrollbar-color: rgb(120 100 70 / 0.45) transparent;
+}
+@utility grim-track {
+  container-type: inline-size;
+}
+@utility grim-fill {
+  background-image: url('/assets/sprites/grimoire_bar_fill.webp');
+  background-repeat: no-repeat;
+  background-position: left center;
+  background-size: 100cqw 100%;
+}
+@utility grim-sheen {
+  overflow: hidden;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 34%;
+    min-width: 24px;
+    background: linear-gradient(105deg, transparent 20%, rgb(255 255 255 / 0.6) 50%, transparent 80%);
+    translate: -110% 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &::after {
+      animation: grim-sheen 3s ease-in-out infinite;
+    }
+  }
+}
+@utility grim-frame {
+  background: url('/assets/sprites/grimoire_bar_frame.webp') center / 100% 100% no-repeat;
+}
+@utility grim-icon {
+  background: url('/assets/sprites/grimoire_icon.webp') center / contain no-repeat;
+}
+@utility grim-seal {
+  position: relative;
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url('/assets/sprites/grimoire_star.webp') center / contain no-repeat;
+  }
+}
+@utility grim-spark {
+  background: url('/assets/sprites/grimoire_sparkle.webp') center / contain no-repeat;
+}
+
+/* The few widgets used all over the pixel UI; everything else is utilities in the markup. */
+@layer components {
+  /* docs/SPEC-button-art.md: the painted buttons, gold (primary) and stone (secondary), cut by scripts/build-buttons.py.
+     The art's ends keep their shape and only the middle stretches sideways; --btn-h is the height and the end caps'
+     drawn width follows it (sprites 192 px tall). Sizes: L 64 (.btn-paint-start gold with the crown gem,
+     .btn-paint-nav stone), M 44 (.btn-gold2 gold, .btn-paint-room stone), S 32 (.btn-plain, always stone; 44 on a phone,
+     the touch size). Change a size's height with [--btn-h:…], not h-*, so the ends scale with it. */
+  .btn-paint,
+  .btn-gold2,
+  .btn-plain {
+    font: inherit;
+    border: 0 solid transparent;
+    height: var(--btn-h);
+    @apply tap-fill relative inline-flex items-center justify-center bg-transparent font-bold whitespace-nowrap select-none;
+  }
+  .btn-paint-start,
+  .btn-gold2 {
+    border-image: url('/assets/sprites/ui_btn_gold.webp') 0 204 fill / 0 calc(var(--btn-h) * 204 / 192) stretch;
+    padding-inline: calc(var(--btn-h) * 0.9);
+    min-width: calc(var(--btn-h) * 3.3);
+    @apply text-[#3a2408] text-shadow-[0_1px_0_rgb(255_240_200/0.55)];
+  }
+  .btn-paint-room,
+  .btn-paint-nav,
+  .btn-plain {
+    border-image: url('/assets/sprites/ui_btn_stone.webp') 0 253 0 233 fill / 0 calc(var(--btn-h) * 253 / 192) 0 calc(var(--btn-h) * 233 / 192) stretch;
+    padding-inline: calc(var(--btn-h) * 0.8);
+    min-width: calc(var(--btn-h) * 2.7);
+    @apply text-[#3b2f22];
+  }
+  /* M gold: confirm, buy, rank up */
+  .btn-gold2 {
+    --btn-h: 44px;
+    @apply text-lg tracking-[1px];
+  }
+  /* S stone: the small buttons in settings, mail, lists */
+  .btn-plain {
+    --btn-h: 32px;
+    @apply text-sm;
+    &:where(:root[data-phone] *) {
+      --btn-h: 44px;
+    }
+  }
+  /* a button that is only text */
+  .btn-text {
+    font: inherit;
+    @apply focus-ring cursor-pointer border-0 bg-transparent px-1.5 py-1 text-base font-semibold text-muted enabled:hover:text-fg focus-visible:text-fg disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  /* the panel: the parchment with the corner leaves (same art and slices as .ui-panel; the 12px pixel frame cut from
+     panel.png until the old pixel art was removed). Its pages put it in .theme-paper for the dark ink. */
+  .panel {
+    @apply max-h-full max-w-full overflow-auto text-center;
+    border: 0 solid transparent;
+    border-image: url('/assets/sprites/ui_panel.webp') 90 105 102 120 fill / 68px 79px 77px 90px stretch;
+    padding: 34px 38px 36px;
+    filter: drop-shadow(0 6px 14px rgb(40 30 15 / 0.28));
+  }
+  /* v2.22.6: the island name plates' painted stone frame (v2.23.3: kept as sprites/stone_frame.png when the plates moved on), 2 texture px per CSS px:
+     the leafy ends and the rims keep their size, the plain middle stretches both ways; the leaves reach
+     past the box (outset), so give the content room with padding. Dark text reads on it. */
+  .stone {
+    @apply text-[#2b211d] drop-shadow-[3px_3px_0_rgb(2_7_15/0.45)];
+    border: 0 solid transparent;
+    border-image: url('/assets/sprites/stone_frame.png') 26 50 28 50 fill / 13px 25px 14px 25px / 5px 0 7px 0 stretch;
+  }
+  /* v2.23.9 lobby art (scripts/build-lobby-ui.py; slices in texture px, then the drawn size of each slice).
+     The main panel: parchment in a stone rim, leaves on two corners; only the plain middle stretches. */
+  .ui-panel {
+    border: 0 solid transparent;
+    border-image: url('/assets/sprites/ui_panel.webp') 90 105 102 120 fill / 68px 79px 77px 90px stretch;
+  }
+  /* the lobby's main panel: the layered magic circle (components/LobbyCircle.tsx, v2.35.1; art from
+     scripts/build-lobby-circle.py), square layers sharing one centre, drawn at 1.26× the box width (the box and its
+     buttons keep their size; the art spills past it, centred on the same point). Decoration only: no pointer. All its
+     motion is set per frame by LobbyCircle through translate / rotate / scale / opacity. */
+  .ui-panel-main {
+    isolation: isolate;
+  }
+  .lobby-circle {
+    position: absolute;
+    z-index: -1;
+    top: 50%;
+    left: 50%;
+    width: 126%; /* v2.35.1: 140% → 126% (10% smaller, the panel felt heavy); .btn-paint-seal --circle follows */
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    pointer-events: none;
+  }
+  /* one layer: its image carries a transparent margin, so it is drawn past the box by as much (inline `inset`) */
+  .lobby-circle-layer {
+    position: absolute;
+    background: center / 100% 100% no-repeat;
+  }
+  /* a group of layers that moves together (parallax, the two turning rings): the circle's box */
+  .lobby-circle-part {
+    position: absolute;
+    inset: 0;
+  }
+  .lobby-circle-spin {
+    will-change: rotate, translate; /* turned every frame: its own layer, so turning never repaints */
+  }
+  /* a rune: centred on the box's middle, then turned and pushed out onto the ring's band (inline transform); its lit
+     copy on top, shown by opacity */
+  .lobby-circle-rune {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    background: center / contain no-repeat;
+  }
+  .lobby-circle-rune-lit {
+    position: absolute;
+    inset: 0;
+    background: center / contain no-repeat;
+    opacity: 0;
+  }
+  /* lit copies shown by opacity alone (no live filter): the gold inlay's flash */
+  .lobby-circle-gold {
+    opacity: 0;
+    will-change: opacity;
+  }
+  /* docs/SPEC-lobby-aurora-gate.md: the aurora star gate in the circle's middle, under the rune ring. A disc whose edge
+     fades to clear (mask), so the lobby's own sky shows through at the rim and it melts into the bright plaza; inside,
+     night sky with a few stars, three aurora bands drifting (CSS keyframes on translate / rotate / scale only, blended
+     with `screen`), and its glow (opacity set per frame by LobbyCircle). */
+  .lobby-gate {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 70%;
+    aspect-ratio: 1;
+    margin: -35% 0 0 -35%;
+    border-radius: 50%;
+    overflow: hidden;
+    isolation: isolate;
+    mask: radial-gradient(circle closest-side, #000 50%, rgb(0 0 0 / 0.8) 66%, rgb(0 0 0 / 0.35) 84%, transparent 100%);
+    will-change: translate;
+  }
+  .lobby-gate-sky {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 30% 34%, #fff 0 0.35%, transparent 0.6%),
+      radial-gradient(circle at 66% 26%, #fff 0 0.3%, transparent 0.55%),
+      radial-gradient(circle at 74% 58%, rgb(255 255 255 / 0.9) 0 0.25%, transparent 0.5%),
+      radial-gradient(circle at 38% 70%, rgb(255 255 255 / 0.85) 0 0.3%, transparent 0.55%),
+      radial-gradient(circle at 54% 44%, rgb(220 240 255 / 0.9) 0 0.22%, transparent 0.45%),
+      radial-gradient(circle at 22% 54%, rgb(220 240 255 / 0.8) 0 0.22%, transparent 0.45%),
+      radial-gradient(circle at 60% 80%, rgb(220 240 255 / 0.8) 0 0.22%, transparent 0.45%),
+      radial-gradient(circle closest-side, rgb(14 26 66 / 0.9) 0%, rgb(22 44 100 / 0.78) 40%, rgb(48 86 156 / 0.45) 70%, rgb(90 140 210 / 0.1) 100%);
+  }
+  /* one aurora band: a wide soft ellipse of colour with faint upright rays (the curtain), drifting slowly */
+  .lobby-aurora {
+    position: absolute;
+    left: -30%;
+    width: 160%;
+    height: 24%;
+    border-radius: 50%;
+    mix-blend-mode: screen;
+    mask: radial-gradient(ellipse closest-side, #000 15%, rgb(0 0 0 / 0.6) 55%, transparent 100%);
+    animation: aurora-drift var(--aurora-s, 14s) ease-in-out infinite alternate;
+    will-change: translate, rotate, scale;
+  }
+  .lobby-aurora::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(90deg, rgb(220 255 245 / 0.08) 0 1%, transparent 1% 3.2%);
+  }
+  .lobby-aurora-a {
+    top: 22%;
+    rotate: -14deg;
+    background: linear-gradient(180deg, rgb(110 255 200 / 0) 0%, rgb(110 255 200 / 0.42) 45%, rgb(60 190 255 / 0.28) 75%, rgb(60 190 255 / 0) 100%);
+    --aurora-s: 13s;
+  }
+  .lobby-aurora-b {
+    top: 42%;
+    rotate: 9deg;
+    background: linear-gradient(180deg, rgb(80 210 255 / 0) 0%, rgb(80 210 255 / 0.3) 40%, rgb(160 130 255 / 0.3) 80%, rgb(160 130 255 / 0) 100%);
+    --aurora-s: 17s;
+    animation-delay: -6s;
+  }
+  .lobby-aurora-c {
+    top: 58%;
+    rotate: -6deg;
+    height: 18%;
+    background: linear-gradient(180deg, rgb(255 140 225 / 0) 0%, rgb(255 140 225 / 0.22) 45%, rgb(120 255 205 / 0.22) 85%, rgb(120 255 205 / 0) 100%);
+    --aurora-s: 11s;
+    animation-delay: -3s;
+  }
+  @keyframes aurora-drift {
+    0% {
+      translate: -9% 4%;
+      scale: 1 0.8;
+    }
+    50% {
+      translate: 3% -3%;
+      scale: 1.05 1.15;
+    }
+    100% {
+      translate: 10% 2%;
+      scale: 0.95 0.9;
+    }
+  }
+  /* the gate's glow: a pale light from its middle (LobbyCircle breathes it, brightens it on hover / queue / found) */
+  .lobby-gate-glow {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle closest-side, rgb(200 255 245 / 0.32) 0%, rgb(120 220 255 / 0.16) 35%, rgb(120 220 255 / 0) 65%);
+    opacity: 0;
+    will-change: opacity;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lobby-aurora {
+      animation: none;
+    }
+  }
+  /* docs/SPEC-lobby-sigil.md: the painted sigil inside the frame, centred; its size a share of the circle's box (79% put
+     its rim just under the frame's inner edge, 0.392 out; 10% larger since, its rim tucked under the frame's stone) */
+  .lobby-sigil {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 86.9%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    background: center / contain no-repeat;
+    /* docs/SPEC-lobby-mode-panel.md: the lobby mode's colour (LobbyCircle `hue`) eases in */
+    transition: filter 0.6s ease;
+  }
+  /* the sigil's background disc (palette A): deep indigo #1C2150, 82% in the middle, 70% at 62% out, 25% at 90%, clear
+     at its rim; as wide as the sigil, so it fades out under the frame's stone */
+  .lobby-sigil-disc {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 86.9%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(28 33 80 / 0.82) 0%, rgb(28 33 80 / 0.7) 62%, rgb(28 33 80 / 0.25) 90%, rgb(28 33 80 / 0) 100%);
+  }
+  /* the large, middle and small rings in the sigil's gaps (centre and size from lobbySigilArt.ts), carried round by the
+     sigil */
+  .lobby-gear {
+    position: absolute;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    background: center / contain no-repeat;
+  }
+  /* the large ring is turned by LobbyCircle (at the sigil's pace); the small one does not turn */
+  .lobby-gear-m {
+    animation: lobby-gear-turn 22s linear infinite;
+  }
+  /* the sigil's and the rings' lit copies (lines lightened, a soft glow), over the plain image; opacity set per frame by
+     LobbyCircle (START hovered, a match found) */
+  .lobby-sigil-lit {
+    position: absolute;
+    inset: 0;
+    background: center / contain no-repeat;
+    opacity: 0;
+    pointer-events: none;
+  }
+  /* the sigil's runes: placed by LobbyCircle (centre of the sigil, turned, then out to SIGIL_RUNE_RADIUS) */
+  .lobby-sigil-rune {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    background: center / contain no-repeat;
+  }
+  @keyframes lobby-gear-turn {
+    to {
+      rotate: 360deg;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lobby-gear {
+      animation: none;
+    }
+  }
+  /* docs/SPEC-lobby-epicycles.md: the Fourier epicycles' canvas, the circle's box (LobbyCircle draws it per frame) */
+  .lobby-cycles {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    will-change: translate;
+  }
+  /* the light layer: a soft warm glow in the middle, and the press ripple (a ring of light, scaled from the middle) */
+  .lobby-circle-light {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle closest-side, rgb(255 236 190 / 0.18) 0%, rgb(255 220 150 / 0.08) 30%, rgb(255 220 150 / 0) 55%);
+  }
+  .lobby-circle-ripple {
+    position: absolute;
+    inset: 4%;
+    border-radius: 50%;
+    background: radial-gradient(circle closest-side, rgb(255 240 200 / 0) 78%, rgb(255 244 214 / 0.85) 90%, rgb(255 226 150 / 0.4) 95%, rgb(255 226 150 / 0) 100%);
+    opacity: 0;
+  }
+  /* v2.35.1 the circle opening (match found): a disc of light on its centre that bursts out over the whole page
+     (LobbyCircle, fixed on the page, scaled / faded) */
+  .lobby-open-light {
+    position: fixed;
+    z-index: 55;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: radial-gradient(circle closest-side, #fffdf4 0%, #fff6dc 45%, rgb(255 236 190 / 0.9) 70%, rgb(255 220 150 / 0) 100%);
+    opacity: 0;
+    pointer-events: none;
+  }
+  /* v2.35.1 the TYPEWIZARD egg: the bolt from the wizard's staff (shootBolt, fixed on the page) */
+  .lobby-egg-bolt {
+    position: fixed;
+    z-index: 60;
+    width: 28px;
+    height: 28px;
+    margin: -14px 0 0 -14px;
+    border-radius: 50%;
+    background: radial-gradient(circle closest-side, #fffbe8 0%, rgb(255 230 160 / 0.95) 35%, rgb(255 200 90 / 0.5) 65%, rgb(255 200 90 / 0) 100%);
+    pointer-events: none;
+  }
+  /* floating debris around the circle (LobbyCircle DEBRIS: centre, width, inline): their own box the circle's size,
+     behind the circle, no pointer */
+  .lobby-debris-field {
+    z-index: -2;
+  }
+  /* centred on its point by `transform` (LobbyCircle moves it by `translate` / `rotate` / `scale`, which come first), so
+     it turns and shrinks round that point */
+  .lobby-debris {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    transform-origin: 0 0;
+    background: center / contain no-repeat;
+    pointer-events: none;
+    will-change: translate, rotate;
+  }
+  /* `btn-paint` plus one of .btn-paint-start / -nav / -room / -seal (the painted art is above, with .btn-gold2 and .btn-plain).
+     L gold (START, play again, enter): the crown gem rises above the middle (an ::after; ::before is the base press strip),
+     ~16 px over the box, so leave room above it */
+  .btn-paint-start {
+    --btn-h: 64px;
+    @apply text-[30px] leading-none tracking-[2px];
+    &::after {
+      content: '';
+      position: absolute;
+      top: calc(var(--btn-h) * -49 / 192);
+      left: 50%;
+      width: calc(var(--btn-h) * 243 / 192);
+      height: calc(var(--btn-h) * 103 / 192);
+      translate: -50% 0;
+      background: url('/assets/sprites/ui_btn_gold_gem.webp') center / 100% 100% no-repeat;
+      pointer-events: none;
+    }
+  }
+  /* the lobby's START (docs/SPEC-lobby-start-seal.md): a gold double-ring seal of light (.seal-glow, breathing) round
+     warm glowing text, its lit copy (.seal-lit) on hover / keyboard focus. The circle is 126% of the panel's padding box,
+     i.e. 1.26 × (100cqw + the side padding: 76px — cqw counts the content box only); the seal is 27% of the circle across,
+     just inside the sigil's innermost ring */
+  .btn-paint-seal {
+    --circle: calc(1.26 * (100cqw + 76px));
+    position: relative;
+    isolation: isolate;
+    width: calc(var(--circle) * 0.27);
+    aspect-ratio: 1;
+    @apply flex-none rounded-full text-[37.4px] leading-none tracking-[2px] text-[#fffaf0];
+    /* the text's glow: breathes between dim and bright; lit (hover / focus, LobbyCircle's found and egg) is brighter still */
+    --seal-text-dim: 0 0 4px rgb(255 214 130 / 0.7), 0 0 10px rgb(242 180 80 / 0.4), 0 1px 2px rgb(70 40 5 / 0.6);
+    --seal-text-bright: 0 0 8px rgb(255 214 130 / 1), 0 0 20px rgb(242 180 80 / 0.9), 0 1px 2px rgb(70 40 5 / 0.6);
+    --seal-text-lit: 0 0 4px #fff8e6, 0 0 14px rgb(255 210 122 / 0.95), 0 0 28px rgb(255 190 90 / 0.8), 0 1px 2px rgb(70 40 5 / 0.6);
+    background: none;
+    transition: scale 0.08s ease-out;
+    /* no filter on hover (the lit copy does it); pressed: it sinks 3% (scale) instead of moving */
+    &:enabled:hover {
+      filter: none;
+    }
+    &:enabled:active {
+      translate: none;
+      scale: 0.97;
+    }
+    /* keyboard focus: a white ring round the seal */
+    &:focus-visible {
+      outline: 3px solid #fff;
+      outline-offset: 4px;
+    }
+    & > span {
+      position: relative;
+      z-index: 1;
+      text-shadow: var(--seal-text-bright);
+      transition: opacity 0.2s;
+      animation: seal-breathe 3.2s ease-in-out infinite;
+    }
+    &:enabled:hover > span,
+    &:focus-visible > span {
+      animation: none;
+      text-shadow: var(--seal-text-lit);
+    }
+    /* the click / hover area is the whole circle, out to the frame's outer edge (0.469 of the circle's box out; the box is
+       1.039 × --circle, so 0.975 of --circle across):
+       an invisible round pad, part of the button for pointer events */
+    &::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: calc(var(--circle) * 0.975);
+      height: calc(var(--circle) * 0.975); /* not aspect-ratio: while pressed, the base `button:active::before` strip sets height: 8px */
+      translate: -50% -50%;
+      border-radius: 50%;
+    }
+  }
+  /* ItemCard's own-effects pop-out */
+  @keyframes fx-pop {
+    from {
+      opacity: 0;
+      scale: 0.85;
+    }
+  }
+  /* docs/SPEC-newcomer-lobby-entry.md §1.5: a newcomer's 開始 / START grows and shrinks with the seal's breathing glow
+     (same 3.2 s, brightest = biggest at the middle) */
+  @keyframes seal-grow {
+    0%,
+    100% {
+      scale: 1;
+    }
+    50% {
+      scale: 1.1;
+    }
+  }
+  @keyframes seal-breathe {
+    0%,
+    100% {
+      text-shadow: var(--seal-text-dim);
+    }
+    50% {
+      text-shadow: var(--seal-text-bright);
+    }
+  }
+  /* docs/SPEC-newcomer-lobby-entry.md §1.4: START typed in full — the word lights, grows and spreads apart, then fades
+     (LobbyPage START_BURST_MS); reduced motion: it only lights and dims */
+  @keyframes start-burst {
+    0% {
+      scale: 1;
+      opacity: 1;
+      letter-spacing: 3px;
+      text-shadow: var(--seal-text-lit);
+    }
+    30% {
+      scale: 1.12;
+      opacity: 1;
+      text-shadow: var(--seal-text-lit);
+    }
+    100% {
+      scale: 1.6;
+      opacity: 0;
+      letter-spacing: 22px;
+      text-shadow: var(--seal-text-lit);
+    }
+  }
+  @keyframes start-flash {
+    0%,
+    60% {
+      opacity: 1;
+      text-shadow: var(--seal-text-lit);
+    }
+    100% {
+      opacity: 0.4;
+      text-shadow: var(--seal-text-lit);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .btn-paint-seal:enabled:active {
+      scale: none;
+    }
+    .btn-paint-seal > span {
+      animation: none;
+    }
+  }
+  /* L stone: the room's READY once pressed (it takes START's place, so the same height) */
+  .btn-paint-nav {
+    --btn-h: 64px;
+    @apply text-[22px];
+  }
+  /* M stone: cancel, back, the map, the second button beside a gold one */
+  .btn-paint-room {
+    --btn-h: 44px;
+    @apply text-[17px];
+  }
+  /* the big title of a page's frame */
+  .frame-title {
+    @apply m-0 flex-1 font-title text-[32px] leading-none font-bold text-shadow-[3px_3px_0_#02070f];
+  }
+  /* the title (lobby corner, splash) */
+  /* the painted logo (/assets/logo.svg, 1831×680) replaces the gradient text; the h1 sets the width */
+  .logo {
+    @apply m-0 leading-none;
+    & img {
+      @apply block aspect-[1831/680] h-auto w-full;
+    }
+  }
+  /* three bouncing squares (waiting) */
+  .dots {
+    @apply ml-1.5 inline-flex gap-[5px] align-middle;
+    & i {
+      @apply size-[7px] animate-[bounce_1s_infinite] bg-self;
+    }
+    & i:nth-child(2) {
+      animation-delay: 0.15s;
+    }
+    & i:nth-child(3) {
+      animation-delay: 0.3s;
+    }
+  }
+}
+
+/* v2.23.13 paper theme for the shop, stats, settings and room pages (on the page root, Frame `paper`): warm off-white
+   #F2E7D2 with soft grey-brown #B8AA91 edges and dark brown ink. It only redefines the colour variables the
+   utilities read, plus the few colours that are too pale to read on a light page. Unlayered on purpose: Tailwind's
+   `utilities` layer beats `components` whatever the selector, and the colour fixes below must beat utilities. */
+.theme-paper {
+  --ring: #3b2f22; /* docs/SPEC-button-states.md: the keyboard ring in the page's ink */
+  --panel: #f2e7d2;
+  --panel-solid: #faf4e8;
+  --edge: #b8aa91;
+  --edge-hi: #9a8b70;
+  --fg: #3b2f22;
+  --muted: #7a6b57;
+  --faint: #a39580;
+  --field: #fbf7ef;
+  --rule: #ddd0b8;
+  --sunk: #e9ddc6;
+  --hard-shadow: rgb(120 100 70 / 0.25);
+  --plain-shadow: #cdbfa5;
+  color: var(--fg);
+  /* the page frame (.panel's parchment) padded clear of the stone rim; unlayered so it beats the frames' own padding utilities */
+  & .panel {
+    padding: 34px 38px 36px;
+  }
+  & .frame-title {
+    text-shadow: none;
+  }
+  /* light accent colours made deep enough to read on the paper */
+  & .text-self {
+    color: #2f8a57;
+  }
+  & .text-enemy {
+    color: #c2445e;
+  }
+  & .text-gold,
+  & .text-amber,
+  & .text-\[\#ffd34d\] {
+    color: #9a6a00;
+  }
+  & .text-frost {
+    color: #23789e;
+  }
+  & .text-rage {
+    color: #c4501f;
+  }
+  /* docs/SPEC-tutorial-split.md §1.14: the shield's blue, deep enough for the paper (the tutorial's captions and tags) */
+  & .text-shield {
+    color: #2b6cb0;
+  }
+  /* text in a weapon's own colour (weapon cards): the same hue, deepened with the ink */
+  & .text-\(color\:--wc\) {
+    color: color-mix(in srgb, var(--wc) 60%, #3b2f22);
+  }
+  & .text-\[\#c6cede\] {
+    color: var(--muted);
+  }
+  /* the room code's hard dark shadow, lightened for the paper */
+  & .text-shadow-\[4px_4px_0_\#4a3400\] {
+    text-shadow: 3px 3px 0 #d6c4a0;
+  }
+  & .text-shadow-\[2px_2px_0_\#4a3400\] {
+    text-shadow: 2px 2px 0 #d6c4a0;
+  }
+  /* the selected cosmetic chip's pale gold */
+  & .text-\[\#ffe9a3\] {
+    color: #9a6a00;
+  }
+  & .bg-\[rgb\(5_13_26\/0\.6\)\],
+  & .bg-\[rgb\(5_13_26\/0\.55\)\],
+  & .bg-\[rgb\(5_13_26\/0\.72\)\],
+  & .bg-\[\#1d3150\] {
+    background: var(--sunk);
+  }
+}
+
+/* SPEC-guest-name-and-pages §1.3 the lobby → page open (ui/zoom.ts `openPage`, a View Transition). The one allowed
+   exception to "no global CSS": the ::view-transition-* pseudo-elements hang off <html>, out of reach of any utility.
+   `page` = the pressed card (old) and Frame's panel (new). The group is the parchment itself (the `.theme-paper
+   .panel` art, copied: a selector list with this pseudo would void the panel rule where the API is missing) and
+   grows from the card's box to the panel's; the card fades out at once, the panel's snapshot fades in late, so the
+   content never arrives before the parchment. `height: 100%` + object-fit keeps both snapshots in proportion while
+   the box changes shape. The rest of the page (lobby chrome, scene) crossfades quickly. */
+::view-transition-group(page) {
+  animation-duration: 300ms;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+  border: 0 solid transparent;
+  border-image: url('/assets/sprites/ui_panel.webp') 90 105 102 120 fill / 68px 79px 77px 90px stretch;
+  filter: drop-shadow(0 6px 14px rgb(40 30 15 / 0.28));
+}
+::view-transition-old(page),
+::view-transition-new(page) {
+  height: 100%;
+  overflow: clip;
+  mix-blend-mode: normal;
+}
+::view-transition-old(page) {
+  object-fit: contain;
+  animation: 90ms ease-out both page-card-out;
+}
+::view-transition-new(page) {
+  object-fit: cover;
+  animation: 300ms linear both page-content-in;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 150ms;
+}
+@keyframes page-card-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes page-content-in {
+  0%,
+  40% {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* docs/SPEC-button-art.md: red words on the pale gold and stone art, in the deep red on either page (the night page's
+   pink and the paper page's rose are both too light on it). After .theme-paper so it wins over its .text-enemy. */
+:is(.btn-paint, .btn-gold2, .btn-plain):is(.text-enemy, .text-\[\#c92a2a\]) {
+  color: #9b2335;
+}

@@ -1,0 +1,29 @@
+# Manual additions to the LDNOOBW blocklist (v2.23 §1.4): swearing, slurs, sexual words that
+# LDNOOBW misses. One word per line; scripts/words-build.mjs also blocks -s/-es/-ed/-ing of each.
+# Game words (kill, shoot, dead, blood) and identity terms are NOT blocked.
+boobies
+clitoral
+condom
+ejaculate
+erotica
+fucker
+genital
+genitalia
+hooters
+knockers
+lingerie
+nudist
+orgies
+piss
+pornographic
+prostitute
+prostitution
+raunchy
+retarded
+shitting
+spank
+spankings
+stripper
+testicle
+vaginal
+voyeurism

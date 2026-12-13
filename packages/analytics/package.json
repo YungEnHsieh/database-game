@@ -1,0 +1,28 @@
+{
+  "name": "@typewizard/analytics",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "report": "node dist/report.js",
+    "sim:import": "node dist/simimport.js"
+  },
+  "dependencies": {
+    "@typewizard/shared": "*",
+    "chart.js": "4.5.1",
+    "plotly.js-gl3d-dist-min": "4.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0"
+  }
+}

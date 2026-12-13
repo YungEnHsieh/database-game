@@ -1,0 +1,316 @@
+/*
+ * docs/SPEC-invite-page.md §1.10: the invite page's styles — a grey wireframe, phase 1. Its own stylesheet (like the static
+ * side pages' <style>), not the game's Tailwind sheet: the page loads nothing of the game's, and every size, gap, colour and
+ * timing sits in the tokens below for the art pass. All rules are scoped under .inv-* / #invite.
+ *
+ * Art: a layer with art (config.ts INVITE_ART) gets [data-art] and the picture as its background; its placeholder look
+ * (border, fill, clip-path) is dropped so a transparent PNG / WebP / SVG shows its own shape.
+ */
+:root {
+  /* layout */
+  --inv-letter-max: 600px; /* phones and tablets; wide screens: --inv-letter-max-wide */
+  --inv-letter-max-wide: 720px;
+  --inv-gutter: 16px;
+  --inv-envelope-max: 480px;
+  /* the envelope's art: back, front and flap share one canvas (scripts/build-invite-art.py prints these) */
+  --inv-envelope-ratio: 960 / 632;
+  --inv-env-hinge: 4.1%; /* the body's top edge: the flap turns on it */
+  --inv-env-tip: 61.9%; /* the flap's tip: the wax seal */
+  --inv-env-centre: 48.6%; /* the body's centre (the art's shadow falls right) */
+  --inv-section-gap: 28px;
+  --inv-radius: 6px;
+  /* wireframe colours */
+  --inv-bg: #e6e6e6;
+  --inv-paper: #fafafa;
+  --inv-ink: #222;
+  --inv-muted: #666;
+  --inv-line: #999;
+  --inv-fill: #d0d0d0;
+  --inv-fill-2: #bcbcbc;
+  /* type (§1.11): two families — the letter's (Alegreya; Noto Serif TC for its Chinese) and the interface's (Nunito; the
+     system's own Chinese face). The sizes are the English ones; :root:lang(zh) below swaps in the Chinese ones. */
+  --inv-font-letter: 'Alegreya', 'Noto Serif TC', serif;
+  --inv-font-ui: 'Nunito', system-ui, sans-serif;
+  --inv-title-size: 32px; --inv-title-weight: 600; --inv-title-track: 0;
+  --inv-tagline-size: 22px; --inv-tagline-weight: 500; /* italic */
+  --inv-body-size: 18px; --inv-body-weight: 400; --inv-body-leading: 1.7; --inv-body-track: 0;
+  --inv-h2-size: 22px; --inv-h2-weight: 600; --inv-h2-track: 0;
+  --inv-h3-size: 17px; --inv-h3-weight: 600;
+  --inv-feature-size: 15px; --inv-feature-leading: 1.6;
+  --inv-sign-size: 24px; --inv-sign-weight: 500; /* italic */
+  --inv-ui-size: 15px; --inv-ui-weight: 600; /* buttons */
+  --inv-ui-small: 14px; /* contacts, feedback, the hint under the envelope */
+  /* the letter's ink (never pure black on the paper; warm gold rules, never cold grey) */
+  --inv-c-title: #59436f;
+  --inv-c-heading: #654c7c;
+  --inv-c-body: #4c4035;
+  --inv-c-aux: #78654c;
+  --inv-c-link: #72528f;
+  --inv-c-rule: #bda274;
+  /* Opening (total ≈ OPEN_MS in config.ts, plus the 250 ms unfold of the letter) */
+  --inv-t-seal: 200ms;
+  --inv-t-flap: 300ms;
+  --inv-d-flap: 150ms;
+  --inv-t-letter: 350ms;
+  --inv-d-letter: 420ms;
+  --inv-t-envelope: 250ms;
+  --inv-d-envelope: 750ms;
+  --inv-t-unfold: 250ms;
+  --inv-ease: cubic-bezier(0.3, 0.7, 0.4, 1);
+  /* the seal's halo (the hint that the envelope opens) */
+  --inv-glow: 255 246 220; /* near white, a touch warm, as r g b */
+  --inv-glow-core: 255 255 255;
+  --inv-glow-size: 46%; /* of the envelope's width */
+  --inv-glow-period: 1.8s;
+  /* text straight on the background picture (not on the paper) */
+  --inv-on-bg: #fff;
+  --inv-on-bg-shadow: 0 1px 2px rgb(10 14 40 / 0.9), 0 0 10px rgb(10 14 40 / 0.6);
+  --inv-on-bg-shadow-soft: 0 1px 3px rgb(20 16 50 / 0.6);
+  /* the small chrome on the background (language switch, the hint's ornaments): the letter's palette */
+  --inv-cream: #fdf4e3;
+  --inv-plum: #4a2a7a;
+  --inv-gold: #d9b45a;
+  --inv-gold-bright: #f5ce68;
+  --inv-float: 5px; /* the envelope's drift, up and down */
+  --inv-float-period: 3.2s;
+}
+
+@media (min-width: 800px) { :root { --inv-letter-max: var(--inv-letter-max-wide); } }
+/* Chinese: Song-style serif reads best a little smaller, airier and tracked */
+:root:lang(zh) {
+  --inv-title-size: 30px; --inv-title-weight: 700; --inv-title-track: 0.15em;
+  --inv-body-size: 16px; --inv-body-leading: 1.9; --inv-body-track: 0.04em;
+  --inv-h2-weight: 700; --inv-h2-track: 0.06em;
+  --inv-h3-weight: 700; /* Noto Serif TC ships 400 and 700 only */
+}
+/* a phone's narrow letter: English body a step down, the signature on one line */
+@media (max-width: 479px) { :root { --inv-sign-size: 21px; } :root:lang(en) { --inv-body-size: 17px; --inv-title-size: 30px; } }
+
+/* §1.11 fonts, all swap (text shows at once in the fallback). Latin and Chinese come from separate files: unicode-range
+   keeps an English page from ever fetching the Chinese one. scripts/build-invite-fonts.py writes the invite's files. */
+@font-face { font-family: 'Alegreya'; src: url('/assets/invite/font-alegreya-latin.woff2?v=08ab5fae99') format('woff2'); font-weight: 400 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Alegreya'; src: url('/assets/invite/font-alegreya-italic-latin.woff2?v=009a341cb3') format('woff2'); font-weight: 500; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Noto Serif TC'; src: url('/assets/invite/font-noto-serif-tc-400.woff2?v=996de9b093') format('woff2'); font-weight: 400; font-display: swap; unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF; }
+@font-face { font-family: 'Noto Serif TC'; src: url('/assets/invite/font-noto-serif-tc-700.woff2?v=6e3d0981a2') format('woff2'); font-weight: 700; font-display: swap; unicode-range: U+2E80-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF; }
+/* the game's own Nunito file, the very URL the game loads (one cache) */
+@font-face { font-family: 'Nunito'; src: url('/assets/fonts/Nunito.woff2') format('woff2'); font-weight: 200 1000; font-display: swap; }
+
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--inv-bg); color: var(--inv-ink); font: 16px / 1.6 var(--inv-font-ui); overflow-x: hidden; }
+*, *::before, *::after { box-sizing: border-box; }
+img { max-width: 100%; }
+
+/* ---------- page & background ---------- */
+.inv-page { position: relative; min-height: 100vh; min-height: 100dvh; padding: 0 var(--inv-gutter) 48px; }
+.inv-bg { position: fixed; inset: 0; z-index: -1; background: var(--inv-bg) top center / cover no-repeat; } /* top-pinned like the lobby's: the plaza and the sky line up */
+.inv-top { display: flex; justify-content: flex-end; padding: 12px 0; } /* the language switch: the page's top-right corner (inside the gutter), not the letter's */
+.inv-lang { display: inline-flex; border: 1px solid var(--inv-gold); border-radius: 999px; overflow: hidden; background: rgb(253 244 227 / 0.92); box-shadow: 0 1px 4px rgb(20 16 50 / 0.25); }
+.inv-lang-btn { font: 600 13px var(--inv-font-ui); line-height: 1; padding: 0 12px; min-height: 30px; border: 0; background: transparent; color: var(--inv-plum); cursor: pointer; }
+.inv-lang-btn + .inv-lang-btn { border-left: 1px solid rgb(217 180 90 / 0.6); }
+.inv-lang-btn:hover { background: rgb(217 180 90 / 0.18); }
+.inv-lang-btn[aria-pressed='true'] { background: rgb(217 180 90 / 0.32); font-weight: 800; }
+
+/* ---------- buttons ---------- */
+/* the game's button system (docs/SPEC-button-art.md), its very sprites: a plain button is the M stone slab, the letter's
+   main action the L gold plate with its crown gem. Hover brightens 1.08, a press sinks 2 px, disabled art dims + greys. */
+.inv-btn {
+  --btn-h: 44px;
+  font: var(--inv-ui-weight) var(--inv-ui-size) / 1 var(--inv-font-ui); height: var(--btn-h); min-width: calc(var(--btn-h) * 2.7); padding: 0 calc(var(--btn-h) * 0.8);
+  display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; cursor: pointer; color: #3b2f22; background: none;
+  border: 0 solid transparent; border-image: url('/assets/sprites/ui_btn_stone.webp') 0 253 0 233 fill / 0 calc(var(--btn-h) * 253 / 192) 0 calc(var(--btn-h) * 233 / 192) stretch;
+}
+:is(.inv-btn, .inv-play, .inv-action):hover { filter: brightness(1.08); }
+:is(.inv-btn, .inv-play, .inv-action):active { transform: translateY(2px); }
+.inv-btn:disabled { filter: brightness(0.8) grayscale(1); cursor: default; }
+.inv-btn-quiet { border-image: none; min-width: 0; color: var(--inv-c-link); text-decoration: underline; text-underline-offset: 3px; }
+:where(.inv-page, .inv-dialog) :focus-visible { outline: 3px solid #0a66d0; outline-offset: 2px; }
+.inv-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ---------- State 1–2: the envelope stage ---------- */
+.inv-stage { display: flex; flex-direction: column; align-items: center; gap: 16px; max-width: var(--inv-letter-max); margin: 0 auto; padding-top: 8px; text-align: center; }
+.inv-stage-logo { width: min(320px, 70%); height: auto; }
+.inv-logo-text { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: 0.04em; }
+.inv-hint { margin: 0; font: 500 19px / 1.5 var(--inv-font-letter); letter-spacing: 1.75px; color: var(--inv-on-bg); text-shadow: var(--inv-on-bg-shadow-soft); }
+/* under the envelope, close to it (its art has a soft shadow below the body), between two gold lines with a star each */
+.inv-tap { margin: -17px 0 0; display: flex; align-items: center; gap: 10px; font: 600 var(--inv-ui-small) var(--inv-font-ui); letter-spacing: 1px; color: var(--inv-on-bg); text-shadow: var(--inv-on-bg-shadow-soft); }
+.inv-tap::before, .inv-tap::after { content: '\2726'; /* ✦ */ font-size: 10px; color: var(--inv-gold-bright); text-shadow: 0 0 6px rgb(245 206 104 / 0.8); background: linear-gradient(var(--inv-dir), rgb(245 206 104 / 0), rgb(245 206 104 / 0.9)) no-repeat; background-size: 28px 1px; }
+.inv-tap::before { --inv-dir: to right; padding-left: 34px; background-position: left center; }
+.inv-tap::after { --inv-dir: to left; padding-right: 34px; background-position: right center; }
+
+.inv-envelope {
+  position: relative; display: block; width: min(100%, var(--inv-envelope-max)); aspect-ratio: var(--inv-envelope-ratio);
+  margin: 16px 0 4px; /* the rising letter passes over the hint, which fades */
+  padding: 0; border: 0; background: none; cursor: pointer; perspective: 900px; font: inherit; color: inherit;
+}
+.inv-envelope { transition: transform 150ms var(--inv-ease); animation: inv-float var(--inv-float-period) ease-in-out infinite alternate; }
+/* a slow drift (the `translate` property, apart from the hover's `transform`); it holds still while opening */
+@keyframes inv-float { from { translate: 0 0; } to { translate: 0 calc(-1 * var(--inv-float)); } }
+[data-state='opening'] .inv-envelope { animation-play-state: paused; }
+.inv-envelope:not([aria-disabled]):hover { transform: translateY(-4px); } /* it is the button: say so */
+.inv-envelope[aria-disabled] { cursor: default; }
+.inv-layer { position: absolute; background: center / 100% 100% no-repeat; transition-timing-function: var(--inv-ease); }
+.inv-layer[data-art] { border: 0 !important; clip-path: none !important; background-color: transparent !important; }
+
+/* 1 back */
+.inv-env-back { inset: 0; z-index: 1; background-color: var(--inv-fill-2); border: 2px solid var(--inv-line); border-radius: 4px; }
+/* 2 letter (inside) */
+.inv-env-letter { left: 7%; right: 9.7%; top: 8%; height: 80%; z-index: 2; background-color: var(--inv-paper); border: 1px solid var(--inv-line); display: flex; justify-content: center; padding-top: 19%; } /* 87.7 %: envelope_letter.webp's aspect; the title under its islands */
+.inv-env-letter-title { font: var(--inv-title-weight) clamp(15px, 4.4vw, 22px) / 1.3 var(--inv-font-letter); letter-spacing: var(--inv-title-track); padding-left: var(--inv-title-track); color: var(--inv-c-title); } /* the letter's own title face: the same words, the same look, as it rises out */
+/* 3 front pocket (a V cut on top, the flap's shape: the letter is hidden until the flap lifts) */
+.inv-env-front { inset: 0; z-index: 3; background-color: var(--inv-fill); border: 2px solid var(--inv-line); border-radius: 4px; clip-path: polygon(0 0, var(--inv-env-centre) var(--inv-env-tip), 100% 0, 100% 100%, 0 100%); }
+/* 4 flap (hinged on the top edge) */
+.inv-env-flap { inset: 0; z-index: 4; transform-origin: var(--inv-env-centre) var(--inv-env-hinge); background-color: #c4c4c4; clip-path: polygon(0 0, 100% 0, var(--inv-env-centre) var(--inv-env-tip)); }
+/* 5 wax seal */
+.inv-seal { left: var(--inv-env-centre); top: var(--inv-env-tip); width: 20%; aspect-ratio: 1; z-index: 6; transform: translate(-50%, -50%); background-color: #777; border: 3px solid #555; border-radius: 50%; }
+
+/* the seal's halo: a soft gold disc behind the seal that breathes (scale + opacity only: composited, no repaint) */
+.inv-seal-glow {
+  left: var(--inv-env-centre); top: var(--inv-env-tip); width: var(--inv-glow-size); aspect-ratio: 1; z-index: 5;
+  transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; opacity: 0.8;
+  background: radial-gradient(circle, rgb(var(--inv-glow-core) / 1) 0%, rgb(var(--inv-glow-core) / 0.95) 30%, rgb(var(--inv-glow) / 0.6) 50%, rgb(var(--inv-glow) / 0) 70%);
+  animation: inv-glow var(--inv-glow-period) ease-in-out infinite alternate;
+  transition: opacity var(--inv-t-seal);
+}
+@keyframes inv-glow { from { opacity: 0.75; transform: translate(-50%, -50%) scale(0.94); } to { opacity: 1; transform: translate(-50%, -50%) scale(1.04); } }
+.inv-envelope:not([aria-disabled]):hover .inv-seal-glow { animation-duration: calc(var(--inv-glow-period) / 2); }
+[data-state='opening'] .inv-seal-glow { animation: none; opacity: 0; }
+
+/* Opening: seal → flap → letter out → envelope away (each layer on its own delay) */
+.inv-env-back, .inv-env-front { transition-property: opacity, transform; transition-duration: var(--inv-t-envelope); transition-delay: var(--inv-d-envelope); }
+.inv-seal { transition-property: opacity, transform; transition-duration: var(--inv-t-seal); }
+.inv-env-flap { transition-property: transform, opacity; transition-duration: var(--inv-t-flap); transition-delay: var(--inv-d-flap); } /* lifts a little and fades */
+.inv-env-letter { transition-property: transform; transition-duration: var(--inv-t-letter); transition-delay: var(--inv-d-letter); }
+
+[data-state='opening'] .inv-seal { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
+[data-state='opening'] .inv-env-flap { transform: rotateX(70deg); opacity: 0; }
+[data-state='opening'] .inv-env-letter { transform: translateY(-48%); }
+[data-state='opening'] .inv-env-back, [data-state='opening'] .inv-env-front { opacity: 0; transform: translateY(14%); }
+[data-state='opening'] .inv-tap { opacity: 0; transition: opacity 150ms; }
+[data-state='opening'] .inv-hint { opacity: 0; transition: opacity 150ms; } /* the rising letter passes over it */
+
+/* ---------- State 3: the letter ---------- */
+.inv-read { max-width: var(--inv-letter-max); margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.inv-letter { position: relative; width: 100%; animation: inv-unfold var(--inv-t-unfold) var(--inv-ease) both; transform-origin: 50% 0; }
+@keyframes inv-unfold { from { opacity: 0; transform: scaleY(0.92); } to { opacity: 1; transform: none; } }
+.inv-letter-paper { position: absolute; inset: 0; z-index: 0; background: var(--inv-paper) center top / 100% auto repeat-y; border: 1px solid var(--inv-line); border-radius: 4px; }
+/* the paper art as a 9-slice: slice lines in letter_paper.webp's pixels (972 wide; scripts/build-invite-art.py PAPER_SLICE),
+   widths the same lines as a share of the letter's width (cqi), so the corners and the top band keep their proportions */
+.inv-letter { container-type: inline-size; }
+.inv-letter-paper[data-art] {
+  background: none; border-radius: 0; border-style: solid; border-color: transparent;
+  border-width: calc(310 / 972 * 100cqi) calc(130 / 972 * 100cqi) calc(125 / 972 * 100cqi) calc(130 / 972 * 100cqi);
+  border-image-slice: 310 130 125 130 fill; border-image-width: 1; border-image-repeat: stretch;
+}
+.inv-letter[data-paper-art] .inv-letter-text { padding: 29cqi 11cqi 14cqi; } /* below the islands, inside the gold line */
+.inv-letter-text {
+  position: relative; z-index: 1; padding: 32px 20px; display: flex; flex-direction: column; gap: var(--inv-section-gap); overflow-wrap: anywhere;
+  font: var(--inv-body-weight) var(--inv-body-size) / var(--inv-body-leading) var(--inv-font-letter); letter-spacing: var(--inv-body-track); color: var(--inv-c-body);
+}
+@media (min-width: 480px) { .inv-letter:not([data-paper-art]) .inv-letter-text { padding: 44px 40px; } }
+.inv-section > :first-child { margin-top: 0; }
+.inv-section > :last-child { margin-bottom: 0; }
+.inv-section p { margin: 0 0 0.8em; }
+
+.inv-letter-header { text-align: center; }
+/* dividers, pure CSS: a star between two gold lines that fade out (the letter's big breaks: after the header, before the
+   closing); a thin gold line fading to the right under each section heading */
+.inv-letter-header::after, .inv-closing::before {
+  content: '\2726'; /* ✦ */ display: block; height: 16px; font: 13px / 16px var(--inv-font-ui); text-align: center; color: var(--inv-c-rule); letter-spacing: 0;
+  background: linear-gradient(to right, rgb(189 162 116 / 0), var(--inv-c-rule) 20%, var(--inv-c-rule) calc(50% - 16px), transparent calc(50% - 16px), transparent calc(50% + 16px), var(--inv-c-rule) calc(50% + 16px), var(--inv-c-rule) 80%, rgb(189 162 116 / 0)) center / 100% 1px no-repeat;
+}
+.inv-letter-header::after { margin-top: var(--inv-section-gap); }
+.inv-closing::before { margin-bottom: var(--inv-section-gap); }
+/* the logo rides up into the paper's island band (over its clouds); the title below stays clear of the art */
+.inv-letter-header > .inv-logo { width: min(260px, 70%); height: auto; display: block; margin: calc(-1 * var(--inv-logo-lift)) auto 6px; /* beats .inv-section > :first-child */ filter: drop-shadow(0 2px 4px rgb(60 30 90 / 0.3)); }
+.inv-letter { --inv-logo-lift: 0px; }
+.inv-letter[data-paper-art] { --inv-logo-lift: 15cqi; }
+.inv-h1 { font-size: var(--inv-title-size); font-weight: var(--inv-title-weight); letter-spacing: var(--inv-title-track); padding-left: var(--inv-title-track); /* the tracking's trailing gap, balanced: still centred */ line-height: 1.3; margin: 0 0 4px; color: var(--inv-c-title); }
+.inv-h1:focus { outline: none; }
+.inv-h2 { font-size: var(--inv-h2-size); font-weight: var(--inv-h2-weight); letter-spacing: var(--inv-h2-track); line-height: 1.4; margin: 0 0 12px; padding-bottom: 6px; background: linear-gradient(to right, rgb(189 162 116 / 0.85), rgb(189 162 116 / 0)) left bottom / 100% 1px no-repeat; color: var(--inv-c-heading); }
+.inv-h3 { font-size: var(--inv-h3-size); font-weight: var(--inv-h3-weight); line-height: 1.4; margin: 0 0 4px; color: var(--inv-c-heading); letter-spacing: 0; }
+.inv-tagline { font: italic var(--inv-tagline-weight) var(--inv-tagline-size) / 1.4 var(--inv-font-letter); letter-spacing: 0; color: var(--inv-c-heading); margin: 8px 0 0 !important; }
+.inv-muted { color: var(--inv-muted); }
+.inv-letter-text .inv-muted { color: var(--inv-c-aux); }
+.inv-greeting { font-weight: 700; }
+
+.inv-features { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+.inv-feature { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: start; }
+.inv-feature p { margin: 0; font-size: var(--inv-feature-size); line-height: var(--inv-feature-leading); }
+.inv-feature p:lang(zh) { line-break: strict; } /* never a ， or 。 at a line's start */
+.inv-feature-icon { width: 64px; height: 64px; border: 1px dashed var(--inv-line); background: var(--inv-fill) center / contain no-repeat; border-radius: var(--inv-radius); }
+.inv-feature-icon[data-art] { border: 0; background-color: transparent; }
+.inv-feature-media { grid-column: 1 / -1; width: 100%; height: auto; border-radius: var(--inv-radius); }
+/* a wide letter (640 px and up: the 720 px desktop letter, not the 600 px one): the three features in one row, each icon
+   above its text (shortens the letter on desktop). A container query cannot read a custom property, hence the number. */
+@container (min-width: 640px) {
+  .inv-features { flex-direction: row; gap: 20px; }
+  .inv-feature { flex: 1 1 0; grid-template-columns: 1fr; justify-items: center; align-content: start; text-align: center; gap: 8px; } /* the row's tallest column must not spread the others */
+  .inv-feature-icon { width: 80px; height: 80px; }
+  .inv-feature p { text-wrap: balance; } /* centred columns: even lines, no stub last line */
+  .inv-feature p:lang(zh) { word-break: keep-all; } /* break at the punctuation, never inside a word (overflow-wrap still catches a too-long run) */
+  /* inside the gold line still (it sits at 4 % of the paper), but less side margin: more words per line, a shorter letter */
+  .inv-letter[data-paper-art] .inv-letter-text { padding: 29cqi 7.5cqi 12cqi; --inv-section-gap: 24px; }
+}
+
+.inv-play-wrap { text-align: center; }
+.inv-play-wrap { padding-top: 14px; } /* room for the gem */
+.inv-play {
+  --btn-h: 64px;
+  position: relative; display: inline-flex; align-items: center; justify-content: center; height: var(--btn-h); min-width: calc(var(--btn-h) * 3.3); padding: 0 calc(var(--btn-h) * 0.9);
+  font: 800 24px / 1 var(--inv-font-ui); letter-spacing: 0.04em; white-space: nowrap; color: #3a2408; text-shadow: 0 1px 0 rgb(255 240 200 / 0.55); text-decoration: none;
+  border: 0 solid transparent; border-image: url('/assets/sprites/ui_btn_gold.webp') 0 204 fill / 0 calc(var(--btn-h) * 204 / 192) stretch;
+}
+.inv-play::after { /* the crown gem, as on the game's L gold button */
+  content: ''; position: absolute; top: calc(var(--btn-h) * -49 / 192); left: 50%; width: calc(var(--btn-h) * 243 / 192); height: calc(var(--btn-h) * 103 / 192);
+  translate: -50% 0; background: url('/assets/sprites/ui_btn_gold_gem.webp') center / 100% 100% no-repeat; pointer-events: none;
+}
+.inv-play-label { display: inline-flex; align-items: center; gap: 10px; }
+.inv-play-label::before, .inv-play-label::after { content: '\2726'; /* ✦ */ font-size: 14px; color: #8a5a12; text-shadow: none; }
+.inv-play-sub { margin: 10px 0 0 !important; font: 600 var(--inv-ui-small) / 1.4 var(--inv-font-ui); letter-spacing: 0.04em; color: var(--inv-c-aux); }
+@media (max-width: 479px) {
+  .inv-play { --btn-h: 56px; font-size: 20px; padding: 0 calc(var(--btn-h) * 0.8); max-width: 100%; }
+  .inv-play-label { gap: 7px; }
+  .inv-play:lang(en) { font-size: 18px; letter-spacing: 0.01em; padding: 0 calc(var(--btn-h) * 0.72); }
+  .inv-play-label:lang(en)::before, .inv-play-label:lang(en)::after { content: none; } /* the longer English label: no room for the stars */
+}
+
+.inv-contacts { margin: 0; font: 400 15px / 1.6 var(--inv-font-ui); letter-spacing: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; } /* labels in one column */
+.inv-contact { display: contents; }
+.inv-contact dd { margin: 0; }
+.inv-contact dt { display: inline-flex; align-items: center; gap: 6px; }
+.inv-contact .inv-icon { width: 18px; height: 18px; color: var(--inv-c-link); flex: none; }
+.inv-section a:not(.inv-play) { color: var(--inv-c-link); text-underline-offset: 3px; }
+
+.inv-feedback { min-height: 1.75em; margin: 8px 0 0 !important; font: 600 var(--inv-ui-small) / 1.6 var(--inv-font-ui); color: var(--inv-muted); }
+.inv-url { width: 100%; font: 400 var(--inv-ui-small) var(--inv-font-ui); padding: 8px; border: 1px solid var(--inv-line); border-radius: var(--inv-radius); background: #fff; color: var(--inv-ink); }
+
+.inv-closing { text-align: right; }
+/* the signature, the academy seal stamped right after it on the same line (a phone's narrow letter: the name in two lines) */
+.inv-signed-row { display: flex; justify-content: flex-end; align-items: center; gap: 6px; margin-top: 4px; }
+.inv-signed { font: italic var(--inv-sign-weight) var(--inv-sign-size) / 1.3 var(--inv-font-letter); letter-spacing: 0; color: var(--inv-c-title); margin: 0 !important; text-wrap: balance; }
+.inv-signature { display: block; margin-left: auto; width: 180px; height: auto; }
+.inv-academy-seal { flex: none; display: block; width: 92px; height: auto; margin: -10px -4px -10px 0; transform: rotate(-10deg); mix-blend-mode: multiply; opacity: 0.92; } /* pressed on, a little askew */
+@media (max-width: 479px) { .inv-academy-seal { width: 76px; } }
+
+/* ---------- share dialog ---------- */
+.inv-dialog { width: min(360px, calc(100vw - 2 * var(--inv-gutter))); padding: 20px; border: 1px solid var(--inv-line); border-radius: var(--inv-radius); background: var(--inv-paper); color: var(--inv-ink); font: 16px / 1.6 var(--inv-font-ui); }
+.inv-dialog::backdrop { background: rgb(0 0 0 / 0.45); }
+.inv-dialog[open] { display: flex; flex-direction: column; gap: 12px; }
+.inv-dialog .inv-h2 { margin: 0; font: 700 18px / 1.4 var(--inv-font-ui); color: var(--inv-ink); border: 0; padding: 0; letter-spacing: 0; }
+.inv-qr { display: block; width: min(240px, 100%); height: auto; margin: 0 auto; }
+
+/* ---------- reduced motion: states change at once (InvitePage also skips Opening) ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .inv-page *, .inv-page *::before, .inv-page *::after { transition-duration: 0s !important; transition-delay: 0s !important; animation: none !important; }
+}
+
+
+/* the action row below the letter, on the background picture: four icons (the language switch's cream, gold and plum)
+   with their names, in one row on any width */
+.inv-share { width: 100%; text-align: center; }
+.inv-actions { display: flex; justify-content: center; gap: 8px; }
+.inv-action { flex: 0 1 84px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 4px 0; border: 0; background: none; cursor: pointer; font: 600 13px / 1.3 var(--inv-font-ui); color: var(--inv-on-bg); text-shadow: var(--inv-on-bg-shadow-soft); }
+.inv-action-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--inv-gold); background: rgb(253 244 227 / 0.94); color: var(--inv-plum); box-shadow: 0 1px 4px rgb(20 16 50 / 0.3); }
+.inv-action:hover .inv-action-icon { background: var(--inv-cream); border-color: var(--inv-gold-bright); }
+.inv-share > .inv-feedback { color: var(--inv-on-bg); text-shadow: var(--inv-on-bg-shadow-soft); }
+.inv-share > .inv-url { max-width: 360px; margin-top: 6px; }

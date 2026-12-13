@@ -1,0 +1,71 @@
+# Soft delete (2026-12-02): words kept out of the game word lists std and tier1..8 but left in the
+# sources (the 7000-word lists v7000-L1..6 keep every word, owner's decision), so deleting a line here
+# and running npm run words:build brings a word back. scripts/words-build.mjs also drops -s (-es after s/x/z/ch/sh), -ed and -ing of each entry.
+# Not a handle blocklist: block-names.txt does not read this file.
+# A line "!word" keeps that exact word even when it is an inflection of an entry (crap → craps, the dice game).
+# Kept on purpose (everyday use is neutral or positive): bra, thong, naked, nude, seduce/seductive, sensual,
+# arouse (interest, suspicion), perverse (perverse incentive), cripple/crippling (crippling debt), craps;
+# 2026-12-02 owner review also kept pussycat, sex, sexual, sperm, buttocks, obscene, obscenity, perverted,
+# perversion, slaughterhouse, overdose, murder, kidnap, terrorism, assassinate, homicide, manslaughter, rectal.
+
+!craps
+!perverted
+
+# sexual / sexual orientation
+adultery
+bisexual
+cock
+cocksucker
+dickies
+erectile
+erection
+fetish
+foreplay
+gay
+heterosexual
+homophobia
+homophobic
+homosexual
+homosexuality
+lesbian
+lesbianism
+masochism
+molestation
+pervert
+pussies
+pussy
+queer
+sadistic
+sexiest
+sexy
+striptease
+transsexual
+transvestite
+virginity
+
+# violence
+beheaded
+genocide
+lynch
+massacre
+mutilated
+mutilation
+strangle
+suicidal
+suicide
+torture
+
+# drugs
+amphetamine
+cannabis
+cocaine
+heroin
+marijuana
+narcotic
+
+# profanity / slurs
+ass
+crap
+damn
+damned
+midget

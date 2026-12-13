@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- docs/SPEC-seo-basics.md §3: hand-written; add a page here when one is added to public/. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://typewizard.games/</loc></url>
+  <url><loc>https://typewizard.games/zh-tw/</loc></url>
+  <url><loc>https://typewizard.games/how-to-play.html</loc></url>
+  <url><loc>https://typewizard.games/faq.html</loc></url>
+  <url><loc>https://typewizard.games/invite/</loc></url>
+  <url><loc>https://typewizard.games/privacy.html</loc></url>
+  <url><loc>https://typewizard.games/terms.html</loc></url>
+</urlset>
