@@ -11,7 +11,7 @@
  * 用 Users / Sessions。所以 users.xp、users.coins 與 match_players、coin_ledger 的總和一致（report/sql/checks/）。
  * 不含任何真實玩家資料：名稱是產生的，IP 一律為 NULL。
  */
-import { existsSync, rmSync } from 'node:fs';
+import { existsSync, renameSync, rmSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
   SHOP_ITEMS,
@@ -49,6 +49,9 @@ if (existsSync(file)) {
   }
   for (const f of [file, `${file}-wal`, `${file}-shm`]) rmSync(f, { force: true });
 }
+// 先寫到暫存檔，全部完成才改名：中途失敗不會留下半套的資料庫
+const partial = `${file}.partial`;
+for (const f of [partial, `${partial}-wal`, `${partial}-shm`]) rmSync(f, { force: true });
 
 /** mulberry32：可重現的亂數。Room 裡的機器人用 Math.random，所以也換成同一個種子。 */
 function seeded(seed: number): () => number {
@@ -69,7 +72,7 @@ const chance = (p: number) => rnd() < p;
 const iso = (ms: number) => new Date(ms).toISOString();
 
 // ---------- 資料庫與伺服器的查詢物件 ----------
-const db = openDb(file);
+const db = openDb(partial);
 const sink = new SqliteSink(db, { quiet: true });
 const shop = new ShopQueries(db);
 const mail = new MailQueries(db);
@@ -294,3 +297,4 @@ console.log(`    1. 用 ADMIN_USER_IDS=${gm.id} npm run dev 啟動`);
 console.log(`    2. 在 http://localhost:5173 開瀏覽器的 console，貼上：`);
 console.log(`       document.cookie = "tw_session=${gmSession.token}; path=/"; location.reload();`);
 db.close();
+renameSync(partial, file);

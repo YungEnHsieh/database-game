@@ -36,27 +36,54 @@
 - **藤**：主人站著不動 1.5 秒，藤就醒來，每層每秒咬島上的敵人 6，咬到的一半回給主人；傳送、開盾、被凍住都會讓藤睡回去；島燒滿 1 秒會清掉藤。
 - **碎冰**：打到被凍住的人，冰會碎掉、多 80 傷害。
 
-## 環境需求
+## 快速開始（一鍵安裝）
 
-- **Node.js 24 以上**（`node -v` 確認；用 nvm 的話 `nvm install 24`）。資料庫用 Node 內建的 `node:sqlite`（SQLite 3），**不需要另外安裝資料庫或任何服務**。
-- macOS 或 Linux。Windows 請用 WSL（`npm run dev` 用到 POSIX shell 的語法）。
+在 macOS、Linux 或 Windows 的 WSL 終端機執行：
+
+```bash
+git clone https://github.com/YungEnHsieh/database-game.git
+cd database-game
+./scripts/setup.sh --start
+```
+
+完成後開 <http://localhost:5173>，按「開始」。7 秒內沒有其他玩家就會補一個機器人；同時開兩個分頁一起按開始，就是兩個玩家對打。
+
+`scripts/setup.sh` 會依序：
+
+1. 確認 Node 是 24 以上。不是的話，用 [nvm](https://github.com/nvm-sh/nvm) 安裝 Node 24（只裝在使用者目錄，不需要 sudo，也不會動到系統原本的 Node）；
+2. 安裝套件（`npm ci`）；
+3. 產生示範資料庫 `data/typewizard.sqlite`（約 1 分鐘，見下方「示範資料」）；
+4. 加上 `--start` 時直接啟動伺服器（:8090）與前端（:5173），Ctrl+C 結束。
+
+腳本可以重複執行，已完成的步驟會跳過。不加 `--start` 就只安裝，不啟動。
+
+> **若腳本是用 nvm 裝的 Node 24**，原本開著的終端機還是舊版 Node。之後要自己下 `npm run …` 指令前，先執行
+> `source ~/.nvm/nvm.sh && nvm use 24`，或開一個新的終端機。
+> Node 版本不對時，`npm run dev` 等指令會直接提示這件事。版本過舊時伺服器無法啟動，畫面上會看到一連串 `[vite] http proxy error … ECONNREFUSED`。
+
+### 環境需求
+
+- **Node.js 24 以上**。資料庫用 Node 內建的 `node:sqlite`（SQLite 3），Node 22 以前沒有這個模組。**不需要另外安裝資料庫或任何服務。**
+- macOS 或 Linux。Windows 請先安裝 [WSL](https://learn.microsoft.com/windows/wsl/install)，在 WSL 的 Ubuntu 終端機裡 clone 後執行（`npm run dev` 用到 POSIX shell 的語法）。
+- `setup.sh` 需要 `curl`（或 `wget`）與 `git` 來安裝 nvm。
 - 不需要 `.env`：沒有設定 OAuth 時只有訪客模式，遊戲、戰績與資料庫寫入都正常。
 
-## 快速開始
+### 手動安裝
+
+已經有 Node 24 的話，也可以不用腳本：
 
 ```bash
 npm ci
-npm run dev    # 伺服器 :8090 + 前端 :5173（Vite 把 /ws 與 /api 轉給伺服器）
+npm run db:seed-demo   # 示範資料（可省略：資料庫會在第一次啟動時自動建立，內容是空的）
+npm run dev            # 伺服器 :8090 + 前端 :5173（Vite 把 /ws 與 /api 轉給伺服器）
 ```
-
-開 <http://localhost:5173> 按「開始」，7 秒內沒有其他玩家就會補一個機器人；再開第二個分頁同時按開始，就是兩個玩家對打。
 
 資料庫 `data/typewizard.sqlite` 在第一次啟動時自動建立，migration（`packages/server/src/db/migrations.ts`）會自動執行。
 
 ## 示範資料
 
 ```bash
-npm run db:seed-demo            # 產生 data/typewizard.sqlite（約 1 分鐘）；檔案已存在就停止
+npm run db:seed-demo            # 產生 data/typewizard.sqlite（約 1 分鐘；setup.sh 已經做過這步）；檔案已存在就停止
 npm run db:seed-demo -- --force # 刪掉舊的資料庫重新產生
 ```
 
@@ -66,7 +93,7 @@ npm run db:seed-demo -- --force # 刪掉舊的資料庫重新產生
 
 ## 重現報告中的查詢與實驗
 
-先執行 `npm run db:seed-demo`，再：
+先執行 `./scripts/setup.sh`（或 `npm run db:seed-demo`）產生示範資料，再：
 
 | 指令 | 對應報告 | 內容 |
 |---|---|---|
